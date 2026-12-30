@@ -64,21 +64,20 @@ main { position: relative; display: flex; flex-direction: column; align-items: c
 .nav-bar .nav-links, .nav-bar .nav-contact, .nav-bar .nav-toggle { font-size: 17.5px; }
 .nav-contact { grid-column: 2; grid-row: 1; justify-self: end; }
 
-/* Contact: a small pane of the hero's fluted glass. On hover the opening's spotlight
-   looks around behind it, then settles on the word. */
-@property --light { syntax: '<percentage>'; inherits: true; initial-value: 12%; }
-@property --lit { syntax: '<number>'; inherits: true; initial-value: 0.5; }
-.nav-contact { position: relative; isolation: isolate; overflow: hidden; padding: 11px 26px 12px; background: #0c0302; transition: --light 0.7s cubic-bezier(0.3, 0, 0.2, 1), --lit 0.7s; }
-.nav-contact::before, .nav-contact::after { content: ''; position: absolute; inset: 0; z-index: -1; }
-.nav-contact::before { background: radial-gradient(ellipse 62% 105% at var(--light) 50%, #ff8200 0%, #f53d00 34%, #a00f00 62%, transparent 100%); opacity: var(--lit); }
-.nav-contact::after { background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.62) 0, rgba(0, 0, 0, 0.12) 2px, rgba(255, 220, 180, 0.2) 4px, rgba(0, 0, 0, 0.08) 6px, rgba(0, 0, 0, 0.4) 8px); }
-@keyframes find-contact { 0% { --light: 12%; } 38% { --light: 94%; } 68% { --light: 36%; } 100% { --light: 50%; } }
-.nav-contact:focus-visible { --light: 50%; --lit: 1; }
-@media (prefers-reduced-motion: reduce) { .nav-contact { transition: none; animation: none !important; } }
+/* Contact: four stage marks around the word. On hover they close in on it. */
+.nav-contact { --mark: linear-gradient(#ecebe8, #ecebe8); position: relative; padding: 11px 24px 12px; }
+.nav-contact::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; transition: inset 0.55s cubic-bezier(0.3, 0, 0.1, 1);
+  background: var(--mark) 0 0 / 9px 1.5px, var(--mark) 0 0 / 1.5px 9px, var(--mark) 100% 0 / 9px 1.5px, var(--mark) 100% 0 / 1.5px 9px,
+    var(--mark) 0 100% / 9px 1.5px, var(--mark) 0 100% / 1.5px 9px, var(--mark) 100% 100% / 9px 1.5px, var(--mark) 100% 100% / 1.5px 9px;
+  background-repeat: no-repeat;
+}
+.nav-contact:focus-visible::before { inset: 6px 13px; }
+@media (prefers-reduced-motion: reduce) { .nav-contact::before { transition: none; } }
 .nav-links { grid-column: 2; grid-row: 1; justify-self: start; }
 .nav-toggle { display: none; }
 @media (hover: hover) {
-  .nav-contact:hover { --light: 50%; --lit: 1; animation: find-contact 1.15s cubic-bezier(0.45, 0, 0.3, 1); }
+  .nav-contact:hover::before { inset: 6px 13px; }
   .nav-links a:hover, .nav-toggle:hover, .menu a:not(.nav-logo):hover, .menu-close:hover { color: var(--soft); }
 }
 @media (max-width: 1199.98px) {
@@ -308,7 +307,7 @@ main { position: relative; display: flex; flex-direction: column; align-items: c
 .footer { position: relative; z-index: 2; max-width: var(--max); margin: 0 auto; padding: 40px; background: var(--white); color: var(--black); overflow: hidden; }
 .footer-inner { display: flex; flex-direction: column; overflow: clip; font-size: 18px; letter-spacing: -0.02em; line-height: 1.5; }
 .footer-info { display: flex; justify-content: space-between; align-items: flex-start; gap: 64px; }
-.footer-tagline { max-width: 8em; font-size: 32px; letter-spacing: -0.04em; line-height: 1.1; }
+.footer-tagline { white-space: nowrap; font-size: clamp(26px, 8vw, 32px); letter-spacing: -0.04em; line-height: 1.1; }
 .footer-cols { display: flex; gap: 72px; }
 .footer-col { display: flex; flex-direction: column; gap: 12px; }
 .footer-col p { color: rgb(15, 14, 14); }
