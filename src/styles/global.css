@@ -62,11 +62,23 @@ main { position: relative; display: flex; flex-direction: column; align-items: c
 .logo-svg { display: block; width: 100%; height: 100%; }
 .nav-links { display: flex; gap: 16px; }
 .nav-bar .nav-links, .nav-bar .nav-contact, .nav-bar .nav-toggle { font-size: 17.5px; }
-.nav-contact { grid-column: 2; grid-row: 1; justify-self: end; padding: 9px 20px 10px; border: 1px solid rgba(255, 255, 255, 0.85); border-radius: 999px; transition: background-color 0.35s, color 0.35s; }
+.nav-contact { grid-column: 2; grid-row: 1; justify-self: end; }
+
+/* Contact: a small pane of the hero's fluted glass. On hover the opening's spotlight
+   looks around behind it, then settles on the word. */
+@property --light { syntax: '<percentage>'; inherits: true; initial-value: 12%; }
+@property --lit { syntax: '<number>'; inherits: true; initial-value: 0.5; }
+.nav-contact { position: relative; isolation: isolate; overflow: hidden; padding: 11px 26px 12px; background: #0c0302; transition: --light 0.7s cubic-bezier(0.3, 0, 0.2, 1), --lit 0.7s; }
+.nav-contact::before, .nav-contact::after { content: ''; position: absolute; inset: 0; z-index: -1; }
+.nav-contact::before { background: radial-gradient(ellipse 62% 105% at var(--light) 50%, #ff8200 0%, #f53d00 34%, #a00f00 62%, transparent 100%); opacity: var(--lit); }
+.nav-contact::after { background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.62) 0, rgba(0, 0, 0, 0.12) 2px, rgba(255, 220, 180, 0.2) 4px, rgba(0, 0, 0, 0.08) 6px, rgba(0, 0, 0, 0.4) 8px); }
+@keyframes find-contact { 0% { --light: 12%; } 38% { --light: 94%; } 68% { --light: 36%; } 100% { --light: 50%; } }
+.nav-contact:focus-visible { --light: 50%; --lit: 1; }
+@media (prefers-reduced-motion: reduce) { .nav-contact { transition: none; animation: none !important; } }
 .nav-links { grid-column: 2; grid-row: 1; justify-self: start; }
 .nav-toggle { display: none; }
 @media (hover: hover) {
-  .nav-contact:hover { background: #fff; color: #000; }
+  .nav-contact:hover { --light: 50%; --lit: 1; animation: find-contact 1.15s cubic-bezier(0.45, 0, 0.3, 1); }
   .nav-links a:hover, .nav-toggle:hover, .menu a:not(.nav-logo):hover, .menu-close:hover { color: var(--soft); }
 }
 @media (max-width: 1199.98px) {
@@ -299,7 +311,7 @@ main { position: relative; display: flex; flex-direction: column; align-items: c
 .footer-tagline { max-width: 8em; font-size: 32px; letter-spacing: -0.04em; line-height: 1.1; }
 .footer-cols { display: flex; gap: 72px; }
 .footer-col { display: flex; flex-direction: column; gap: 12px; }
-.footer-col p { color: rgb(110, 110, 110); }
+.footer-col p { color: rgb(15, 14, 14); }
 .footer-col a, .footer-col span { display: block; width: max-content; }
 .footer-lettering { padding: 112px 0 32px; color: #0e0e0e; }
 .footer-lettering .lettering-svg { aspect-ratio: 1758 / 122.2; }

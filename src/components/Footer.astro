@@ -9,11 +9,11 @@ const year = new Date().getFullYear();
       <p class="footer-tagline">{site.tagline}</p>
       <div class="footer-cols">
         <div class="footer-col">
-          <p>Explore</p>
+          <p>/Nav</p>
           <div>{footerNav.map((l) => <a href={l.href}>{l.label}</a>)}</div>
         </div>
         <div class="footer-col">
-          <p>Contact</p>
+          <p>/Contact</p>
           <div>
             <a href={`mailto:${site.email}`}>{site.email}</a>
             <a href={site.instagram} target="_blank" rel="noopener">Instagram</a>
