@@ -18,7 +18,7 @@ Built with [Astro](https://astro.build). Needs Node.js 22 or newer.
 | Colors, type sizes, spacing | top of `src/styles/global.css` |
 | Animation timing | top of `src/scripts/main.js` |
 | Fluted glass on the opening screen | `SETTINGS` in `src/scripts/glass.js` |
-| The opening screen (logo and spotlight) | `src/scripts/opening.js`. It plays on a first visit only; open `/?intro` to replay it |
+| The opening screen (logo and spotlight) | `src/scripts/opening.js`. It plays once per visit (each new tab or window); open `/?intro` to replay it |
 
 ## Contact form
 

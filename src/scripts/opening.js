@@ -1,6 +1,6 @@
 // The opening screen on Home: the logo on black, and a soft spotlight that looks around,
 // nearly misses the logo, slides back to it and then opens up into the page.
-// First visit only. After that Home just fades in quickly. Add ?intro to the address to replay it.
+// Once per visit (each new tab or window). Coming back to Home while browsing just fades in quickly. Add ?intro to the address to replay it.
 const SEEN = 'mokie-opening-seen';
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
@@ -39,8 +39,8 @@ function track(points) {
 }
 
 const store = {
-  get seen() { try { return !!localStorage.getItem(SEEN); } catch { return false; } },
-  save() { try { localStorage.setItem(SEEN, '1'); } catch { /* private window */ } },
+  get seen() { try { return !!sessionStorage.getItem(SEEN); } catch { return false; } },
+  save() { try { sessionStorage.setItem(SEEN, '1'); } catch { /* private window */ } },
 };
 
 /** Plays the opening. `ready` runs when the words on the page should come in. */
