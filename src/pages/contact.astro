@@ -1,8 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import Img from '../components/Img.astro';
 import { site } from '../data/site.js';
-const half = '(max-width: 809px) 100vw, 50vw';
 ---
 <Base page="contact">
   <div class="page">
@@ -24,19 +22,8 @@ const half = '(max-width: 809px) 100vw, 50vw';
     </section>
 
     <section class="contact-info h3" data-fx="rise">
-      <div class="contact-info-a"><h2 class="soft">Based in</h2><p>Southern California</p></div>
-      <div class="contact-info-b"><h2 class="soft">Inquiries</h2><a href={`mailto:${site.email}`} target="_blank" rel="noopener">{site.email}</a></div>
-    </section>
-
-    <section class="places">
-      <div class="place" data-fx="rise">
-        <div class="place-image"><Img file="palms-dusk.jpg" alt="Palm trees at dusk" sizes={half} /></div>
-        <div class="place-text place-text-inner"><p class="body-s soft">Home base</p><p class="body-l">Los Angeles</p></div>
-      </div>
-      <div class="place" data-fx="rise">
-        <a class="place-image" href={site.instagram} target="_blank" rel="noopener"><Img file="palms-street.jpg" alt="Palm lined street at sunset" sizes={half} /></a>
-        <div class="place-text"><p class="body-s soft">Instagram</p><p class="body-l place-handle">{site.instagramHandle}</p></div>
-      </div>
+      <div><h2 class="soft">Inquiries</h2><a href={`mailto:${site.email}`} target="_blank" rel="noopener">{site.email}</a></div>
+      <div><h2 class="soft">Instagram</h2><a href={site.instagram} target="_blank" rel="noopener">{site.instagramHandle}</a></div>
     </section>
   </div>
 </Base>
