@@ -1,27 +1,33 @@
 ---
 import Lettering from './Lettering.astro';
 import { site, footerNav } from '../data/site.js';
+const year = new Date().getFullYear();
 ---
 <footer class="footer">
   <div class="footer-inner" data-fx="footer">
     <div class="footer-info">
-      <a class="h3 footer-email" href={`mailto:${site.email}`} target="_blank" rel="noopener">{site.email}</a>
-      <div class="footer-cols body-s">
+      <p class="footer-tagline">{site.tagline}</p>
+      <div class="footer-cols">
         <div class="footer-col">
-          <p>/Social</p>
-          <div><a href={site.instagram} target="_blank" rel="noopener">Instagram</a></div>
+          <p>Explore</p>
+          <div>{footerNav.map((l) => <a href={l.href}>{l.label}</a>)}</div>
         </div>
         <div class="footer-col">
-          <p>/Nav</p>
-          <div>{footerNav.map((l) => <a href={l.href}>{l.label}</a>)}</div>
+          <p>Contact</p>
+          <div>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <a href={site.instagram} target="_blank" rel="noopener">Instagram</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <p>Location</p>
+          <div>{site.location.map((l) => <span>{l}</span>)}</div>
         </div>
       </div>
     </div>
-    <div class="footer-name">
-      <div class="footer-lettering" data-scroll="footer-lettering" role="img" aria-label="Mokie"><Lettering /></div>
-    </div>
+    <div class="footer-lettering" data-scroll="footer-lettering" role="img" aria-label="Mokie Studios"><Lettering /></div>
     <div class="footer-bottom">
-      <p class="footer-tagline">{site.tagline}</p>
+      <p>© {year} Mokie Studios. All rights reserved.</p>
       <a class="footer-top" href="/">
         <span>Back to top</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m4 12 1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8z" /></svg>

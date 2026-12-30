@@ -8,6 +8,7 @@ export const site = {
   instagram: 'https://www.instagram.com/mokiestudios',
   instagramHandle: '@mokiestudios',
   tagline: 'Live Brand Experiences',
+  location: ['Beverly Hills, California'],
   // Where the contact form sends messages. Paste a form service address here
   // (for example Formspree). While it is empty, the form opens an email draft instead.
   formEndpoint: '',
