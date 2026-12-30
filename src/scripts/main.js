@@ -2,6 +2,7 @@
 import { animate, inView } from 'motion';
 import Lenis from 'lenis';
 import { glass } from './glass.js';
+import { opening } from './opening.js';
 
 // ---------- Settings ----------
 
@@ -15,7 +16,7 @@ const HERO = [0.68, 0, 0.16, 0.97];
 // `amount` is how much of the item must be on screen first; `load: true` plays on page load.
 const FX = {
   'hero-down': { y: -30, t: tween(HERO, 1, 0.15), load: true },
-  'hero-up': { y: 30, t: tween(HERO, 1, 0.15), load: true },
+  'hero-up': { y: 30, t: tween(HERO, 1, 0.35), load: true },
   rise: { y: 40, amount: 0.5, t: tween(RISE, 0.7) },
   'rise-small': { y: 20, t: tween(RISE, 0.8) },
   'rise-info': { y: 40, t: tween(RISE, 0.8) },
@@ -37,7 +38,7 @@ const TEXT = {
   'contact-title': { by: 'element', y: 60, blur: 2, amount: 0.5, t: tween([0.83, 0, 0.29, 1.01], 1.45, 0.05) },
 };
 
-const PRELOADER_SECONDS = 2.3; // how long the black opening screen stays before it lifts
+let pageReady = Promise.resolve(); // resolves when the opening screen lets the page's words in
 const HERO_PARALLAX = 0.2; // the hero drifts up at this share of the scroll speed
 const SMOOTH_SCROLL_SECONDS = 1.6;
 
@@ -84,7 +85,7 @@ function setupFx() {
       el.classList.add('fx-on');
       animate(el, frames(fx), fx.t).then(() => clear(el));
     };
-    fx.load ? play() : whenSeen(el, fx.amount, play);
+    fx.load ? pageReady.then(play) : whenSeen(el, fx.amount, play);
   });
 }
 
@@ -280,17 +281,10 @@ function setupMenu() {
 
 function setupPreloader() {
   const el = document.querySelector('.preloader');
-  if (!el) return;
-  el.dataset.started = '1';
-  if (calm.matches) return el.remove();
-  // The letters fade up softly one after another, rest a moment, then the black screen lifts away.
-  el.querySelectorAll('.preloader-text path').forEach((letter, i) => {
-    animate(letter, { opacity: [0, 1], y: [14, 0] }, tween([0.22, 1, 0.36, 1], 1.1, 0.35 + i * 0.09));
+  pageReady = new Promise((ready) => {
+    if (el) onCleanup(opening(el, { calm: calm.matches, ready }));
+    else ready();
   });
-  const timer = setTimeout(() => {
-    animate(el, { y: [0, -Math.max(1400, innerHeight)] }, tween([0.76, 0, 0.24, 1], 1.3)).then(() => el.remove());
-  }, PRELOADER_SECONDS * 1000);
-  onCleanup(() => clearTimeout(timer));
 }
 
 // ---------- Contact form ----------
