@@ -1,18 +1,22 @@
-# Every time main changes, build the site and put the finished pages on the
-# "live" branch. Porkbun hosting publishes that branch.
+# Every time main changes, build the site and publish it with GitHub Pages.
 name: Publish
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
 concurrency:
-  group: publish
-  cancel-in-progress: true
+  group: pages
+  cancel-in-progress: false
 jobs:
   publish:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,10 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Update the live branch
-        run: |
-          cd dist
-          git init -q -b live
-          git add -A
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Publish ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" live
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
