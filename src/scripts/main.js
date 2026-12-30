@@ -203,33 +203,6 @@ function setupScroll() {
   };
 }
 
-// ---------- Cursor ----------
-
-const cursor = {
-  x: follower(0, { stiffness: 500, damping: 60, mass: 1 }),
-  y: follower(0, { stiffness: 500, damping: 60, mass: 1 }),
-  tx: 0, ty: 0, shown: false,
-};
-addEventListener('pointermove', (e) => {
-  if (e.pointerType !== 'mouse') return;
-  cursor.tx = e.clientX;
-  cursor.ty = e.clientY;
-  if (!cursor.shown) {
-    cursor.shown = true;
-    cursor.x.jump(cursor.tx);
-    cursor.y.jump(cursor.ty);
-  }
-}, { passive: true });
-document.documentElement.addEventListener('mouseleave', () => (cursor.shown = false));
-
-function stepCursor(dt) {
-  const el = document.querySelector('.cursor');
-  if (!el) return;
-  document.documentElement.classList.toggle('has-cursor', cursor.shown);
-  el.style.opacity = cursor.shown ? 1 : 0;
-  if (cursor.shown) el.style.transform = `translate(${cursor.x.step(cursor.tx, dt) - 8}px, ${cursor.y.step(cursor.ty, dt) - 8}px)`;
-}
-
 // ---------- Hover ----------
 
 function setupHover() {
@@ -383,7 +356,6 @@ function start() {
     last = now;
     lenis?.raf(now);
     scroll(dt);
-    stepCursor(dt);
     id = requestAnimationFrame(loop);
   });
   onCleanup(() => cancelAnimationFrame(id));
