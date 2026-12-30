@@ -1,0 +1,41 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site.js';
+import '../styles/global.css';
+const { title = site.title, description = site.description, noindex = false, page } = Astro.props;
+---
+<!doctype html>
+<html lang="en" data-page={page}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/switzer-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/switzer-700.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // Lets the CSS hide animated items before they play. Without scripts everything stays visible.
+      document.documentElement.classList.add('js');
+      document.addEventListener('astro:after-swap', function () {
+        document.documentElement.classList.add('js');
+      });
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <Nav />
+    <main><slot /></main>
+    <Footer />
+    <div class="cursor" aria-hidden="true" transition:persist="cursor"></div>
+    <script>
+      import '../scripts/main.js';
+    </script>
+  </body>
+</html>

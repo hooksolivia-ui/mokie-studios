@@ -1,0 +1,14 @@
+---
+// Text link with a dot and an underline. size="large" is bigger from 1200px up when `responsive` is set.
+const { href, label, large = false, responsive = false } = Astro.props;
+---
+<a
+  href={href}
+  class:list={['line-btn', { 'line-btn-large': large, 'line-btn-responsive': responsive }]}
+  data-fx="button"
+>
+  <span class="line-btn-label">{label}</span>
+  <span class="line-btn-dot"></span>
+  <span class="line-btn-gap"></span>
+  <span class="line-btn-line"></span>
+</a>

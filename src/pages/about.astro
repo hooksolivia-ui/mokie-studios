@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactBanner from '../components/ContactBanner.astro';
+import Img from '../components/Img.astro';
+import { services, servicesNote } from '../data/site.js';
+---
+<Base page="about">
+  <div class="page">
+    <section class="studio-intro">
+      <h1 class="h1 indent-page" data-text="lines">Mokie Studios is a creative studio for live brand experiences. We bring the heart of your brand into the room.</h1>
+      <div class="studio-columns body-l">
+        <p class="studio-column-first" data-text="lines">The best part of a brand is the part people feel. We design for that moment, from the first step inside to the thing they take home.</p>
+        <p class="studio-column-second" data-text="lines">Every experience starts with who you want in the room. We design around them, set a goal and measure it.</p>
+      </div>
+    </section>
+
+    <section class="studio-main">
+      <div class="studio-image" data-fx="rise">
+        <Img file="evening-event.jpg" alt="Guests in suits at an evening event" position="47.3% 20.2%" />
+      </div>
+      <h2 class="h1 indent-page studio-ethos" data-text="lines">Heart first. Connection led. Design driven. Metric backed.</h2>
+      <div class="studio-services" data-fx="rise">
+        <p class="body-s studio-services-label">(Services)</p>
+        <div class="studio-services-list">
+          {services.map((s) => (
+            <div class="studio-service body-l">
+              <h3>{s.title}</h3>
+              <p class="soft">{s.text}</p>
+            </div>
+          ))}
+          <p class="body-s soft">{servicesNote}</p>
+        </div>
+      </div>
+    </section>
+
+    <ContactBanner />
+  </div>
+</Base>

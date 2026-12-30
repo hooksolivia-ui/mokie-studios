@@ -1,0 +1,25 @@
+---
+import Logo from './Logo.astro';
+import { nav } from '../data/site.js';
+const links = [...nav, { label: 'Contact', href: '/contact' }];
+const delays = [0.23, 0.26, 0.29, 0.2, 0.29];
+---
+<nav class="nav" aria-label="Main">
+  <div class="nav-bar">
+    <a class="nav-logo" href="/" aria-label="Mokie Studios home"><Logo /></a>
+    <div class="nav-links body-s">
+      {nav.map((l) => <a href={l.href} data-text="nav">{l.label}</a>)}
+    </div>
+    <a class="nav-contact body-s" href="/contact" data-text="nav" data-delay="0.2">Contact</a>
+    <button class="nav-toggle body-s" type="button" aria-expanded="false" aria-controls="menu" data-text="nav" data-delay="0.2">Menu</button>
+  </div>
+</nav>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="menu-bar">
+    <a class="nav-logo" href="/" aria-label="Mokie Studios home"><Logo /></a>
+    <button class="menu-close" type="button">Close</button>
+  </div>
+  <div class="menu-links h1">
+    {links.map((l, i) => <a href={l.href} data-delay={delays[i]}>{l.label}</a>)}
+  </div>
+</div>

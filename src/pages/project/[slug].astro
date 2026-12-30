@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import Img from '../../components/Img.astro';
+import { projects, nextProject } from '../../data/projects.js';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+const { project: p } = Astro.props;
+const next = nextProject(p);
+const half = '(max-width: 809px) 100vw, 50vw';
+---
+<Base page="detail" title={`${p.title} | Mokie Studios`} description={p.description}>
+  <div class="page">
+    <section>
+      <h1 class="h1" data-text="project-title">{p.title}</h1>
+      <div class="detail-intro">
+        <div data-fx="rise-small"><p class="h2" data-text="project-intro">{p.description}</p></div>
+      </div>
+      <dl class="detail-info body-s" data-fx="rise-info">
+        <div><dt class="soft">Type</dt><dd>{p.type}</dd></div>
+        <div><dt class="soft">Year</dt><dd>{p.year}</dd></div>
+        <div><dt class="soft">Format</dt><dd>{p.format}</dd></div>
+      </dl>
+    </section>
+
+    <div class="detail-cover">
+      <Img file={p.cover} alt={p.coverAlt} position={p.coverPosition} eager />
+    </div>
+
+    <section class="detail-notes body-s">
+      <div><h2 class="soft">The message</h2><p>{p.message}</p></div>
+      <div><h2 class="soft">The guest moment</h2><p>{p.guestMoment}</p></div>
+      <div><h2 class="soft">The takeaway</h2><p>{p.takeaway}</p></div>
+    </section>
+
+    <section class="detail-gallery">
+      <div class="detail-pair">
+        <div class="detail-image"><Img file={p.images[0]} sizes={half} /></div>
+        <div class="detail-image"><Img file={p.images[1]} sizes={half} /></div>
+      </div>
+      <div class="detail-image"><Img file={p.images[2]} /></div>
+      <div class="detail-image"><Img file={p.images[3]} /></div>
+    </section>
+
+    <section class="detail-next" data-fx="rise-far">
+      <h2 class="h1" data-text="project-title">{next.title}</h2>
+      <a class="detail-image" href={`/project/${next.slug}`} aria-label={`Next: ${next.title}`}>
+        <Img file={next.cover} alt={next.coverAlt} position={next.coverPosition} />
+      </a>
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import { site } from '../data/site.js';
+const half = '(max-width: 809px) 100vw, 50vw';
+---
+<Base page="contact">
+  <div class="page">
+    <section class="contact-head">
+      <h1 class="h1" data-text="contact-title">What you’ve built deserves to be experienced exceptionally</h1>
+    </section>
+
+    <section class="contact-form-section" data-fx="hero-up">
+      <h2 class="h2">GET IN TOUCH</h2>
+      <form class="form" data-endpoint={site.formEndpoint} data-email={site.email}>
+        <div class="form-row">
+          <label><span>FIRST NAME</span><input type="text" name="First Name" placeholder="First name" autocomplete="given-name" /></label>
+          <label><span>LAST NAME</span><input type="text" name="Last Name" placeholder="Last name" autocomplete="family-name" /></label>
+        </div>
+        <label><span>EMAIL</span><input type="email" name="Email" placeholder="you@company.com" autocomplete="email" /></label>
+        <label><span>MESSAGE</span><textarea name="Message" placeholder="Your objective, audience, budget and date"></textarea></label>
+        <button class="form-submit" type="submit" aria-live="polite"><span>SUBMIT</span></button>
+      </form>
+    </section>
+
+    <section class="contact-info h3" data-fx="rise">
+      <div class="contact-info-a"><h2 class="soft">Based in</h2><p>Southern California</p></div>
+      <div class="contact-info-b"><h2 class="soft">Inquiries</h2><a href={`mailto:${site.email}`} target="_blank" rel="noopener">{site.email}</a></div>
+    </section>
+
+    <section class="places">
+      <div class="place" data-fx="rise">
+        <div class="place-image"><Img file="palms-dusk.jpg" alt="Palm trees at dusk" sizes={half} /></div>
+        <div class="place-text place-text-inner"><p class="body-s soft">Home base</p><p class="body-l">Los Angeles</p></div>
+      </div>
+      <div class="place" data-fx="rise">
+        <a class="place-image" href={site.instagram} target="_blank" rel="noopener"><Img file="palms-street.jpg" alt="Palm lined street at sunset" sizes={half} /></a>
+        <div class="place-text"><p class="body-s soft">Instagram</p><p class="body-l place-handle">{site.instagramHandle}</p></div>
+      </div>
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import { projects } from '../../data/projects.js';
+---
+<Base page="list">
+  <div class="page">
+    <section class="list">
+      <h1 class="h1" data-text="project-title">Concepts</h1>
+      <div class="list-items">
+        {projects.map((p) => <WorkCard project={p} sizes="100vw" />)}
+      </div>
+    </section>
+  </div>
+</Base>

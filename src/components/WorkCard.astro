@@ -1,0 +1,13 @@
+---
+import Img from './Img.astro';
+const { project, fx, sizes } = Astro.props;
+---
+<a class="work-card" href={`/project/${project.slug}`} data-fx={fx}>
+  <span class="work-card-image">
+    <Img file={project.cover} alt={project.coverAlt} position={project.coverPosition} sizes={sizes} />
+  </span>
+  <span class="work-card-info">
+    <span class="h3 work-card-title">{project.title}</span>
+    <span class="body-s soft">{project.format}</span>
+  </span>
+</a>

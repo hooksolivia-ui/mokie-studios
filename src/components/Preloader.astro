@@ -1,0 +1,10 @@
+<div class="preloader" aria-hidden="true">
+  <span class="preloader-text">MOKIE</span>
+</div>
+<script is:inline>
+  // Safety net: never leave the page covered if the main script fails to load.
+  setTimeout(function () {
+    var p = document.querySelector('.preloader');
+    if (p && !p.dataset.started) p.remove();
+  }, 6000);
+</script>
