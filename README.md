@@ -17,7 +17,8 @@ Built with [Astro](https://astro.build). Needs Node.js 22 or newer.
 | Photos | `src/assets/images/` |
 | Colors, type sizes, spacing | top of `src/styles/global.css` |
 | Animation timing | top of `src/scripts/main.js` |
-| Glass effect on the opening screen | `SETTINGS` in `src/scripts/glass.js` |
+| Fluted glass on the opening screen | `SETTINGS` in `src/scripts/glass.js` |
+| How long the black opening screen stays | `PRELOADER_SECONDS` in `src/scripts/main.js` |
 
 ## Contact form
 

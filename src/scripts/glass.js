@@ -1,37 +1,44 @@
-// The "lined glass" picture behind the Home hero. Change the numbers in SETTINGS to restyle it.
+// The fluted glass picture behind the Home hero. Change the numbers in SETTINGS to restyle it.
 const SETTINGS = {
-  flutes: 60, // how many glass lines
-  power: 1.8, // how curved each line is
-  distortion: 0.012, // how far each line bends the picture
-  dispersion: 0.1, // colour split at the edges
-  blur: 5, // softness
+  ridge: 28, // width of each glass ridge on computers and tablets, in pixels
+  ridgePhone: 24, // the same on phones
+  bend: 3.4, // how strongly each ridge bends the picture
+  bendPhone: 2.8,
+  shadow: 0.32, // darkness of the line between ridges, 0 to 1
+  shine: 0.24, // brightness of the light along each ridge
+  blur: 1.1, // softness of the picture behind the glass
 };
 
 const VERT = `attribute vec2 p; varying vec2 uv; void main(){ uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
 const FRAG = `precision highp float;
 varying vec2 uv; uniform sampler2D tex; uniform vec2 res, img;
-uniform float flutes, power, distortion, dispersion, blur;
+uniform float ridges, bend, shadow, shine, blur;
 vec2 cover(vec2 p){
   float a = res.x / res.y, b = img.x / img.y;
   vec2 s = a > b ? vec2(1., b / a) : vec2(a / b, 1.);
   return (p - .5) * s + .5;
 }
 vec3 soft(vec2 p){
-  vec3 c = vec3(0.); float t = 0.; vec2 r = blur / res;
-  for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) {
-    vec2 o = vec2(float(i), float(j)); float w = exp(-dot(o, o) * .35);
-    c += texture2D(tex, cover(clamp(p + o * r * .5, .001, .999))).rgb * w; t += w;
+  vec3 c = vec3(0.); float t = 0.; vec2 r = blur / img;
+  for (int i = -2; i <= 2; i++) for (int j = -3; j <= 3; j++) {
+    vec2 o = vec2(float(i), float(j)); float w = exp(-dot(o, o) * .22);
+    c += texture2D(tex, clamp(cover(clamp(p, .001, .999)) + o * r, .002, .998)).rgb * w; t += w;
   }
   return c / t;
 }
 void main(){
-  float x = fract(uv.x * flutes) * 2. - 1.;
-  float bend = sign(x) * pow(abs(x), power) * distortion;
+  float cell = uv.x * ridges;
+  float x = fract(cell) * 2. - 1.; // -1 to 1 across one ridge
+  float middle = (floor(cell) + .5) / ridges;
+  float lens = x * (.35 + .65 * x * x) * bend * .5 / ridges;
   vec3 c;
-  c.r = soft(uv - vec2(bend * (1. + dispersion), 0.)).r;
-  c.g = soft(uv - vec2(bend, 0.)).g;
-  c.b = soft(uv - vec2(bend * (1. - dispersion), 0.)).b;
-  gl_FragColor = vec4(c, 1.);
+  c.r = soft(vec2(middle + lens * 1.05, uv.y)).r;
+  c.g = soft(vec2(middle + lens, uv.y)).g;
+  c.b = soft(vec2(middle + lens * .95, uv.y)).b;
+  float shade = mix(1.06, .74, smoothstep(-.35, 1., x)) * (1. - shadow * smoothstep(.86, 1., abs(x)));
+  float d = (x + .62) / .13;
+  float light = exp(-d * d);
+  gl_FragColor = vec4(c * shade + light * (c * shine + vec3(.045, .03, .025)), 1.);
 }`;
 
 export function glass(canvas) {
@@ -67,8 +74,10 @@ export function glass(canvas) {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(u('res'), canvas.width, canvas.height);
     gl.uniform2f(u('img'), img.naturalWidth, img.naturalHeight);
-    gl.uniform1f(u('blur'), SETTINGS.blur * dpr);
-    for (const k of ['flutes', 'power', 'distortion', 'dispersion']) gl.uniform1f(u(k), SETTINGS[k]);
+    const phone = canvas.clientWidth < 810;
+    gl.uniform1f(u('ridges'), Math.max(1, Math.round(canvas.clientWidth / (phone ? SETTINGS.ridgePhone : SETTINGS.ridge))));
+    gl.uniform1f(u('bend'), phone ? SETTINGS.bendPhone : SETTINGS.bend);
+    for (const k of ['shadow', 'shine', 'blur']) gl.uniform1f(u(k), SETTINGS[k]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   img.onload = () => {

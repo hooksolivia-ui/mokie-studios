@@ -37,6 +37,7 @@ const TEXT = {
   'contact-title': { by: 'element', y: 60, blur: 2, amount: 0.5, t: tween([0.83, 0, 0.29, 1.01], 1.45, 0.05) },
 };
 
+const PRELOADER_SECONDS = 2.3; // how long the black opening screen stays before it lifts
 const HERO_PARALLAX = 0.2; // the hero drifts up at this share of the scroll speed
 const SMOOTH_SCROLL_SECONDS = 1.6;
 
@@ -282,12 +283,13 @@ function setupPreloader() {
   if (!el) return;
   el.dataset.started = '1';
   if (calm.matches) return el.remove();
-  playText(el.querySelector('.preloader-text'), {
-    by: 'char', y: 200, blur: 15, stagger: 0.05, t: { type: 'spring', stiffness: 400, damping: 60, mass: 1 },
-  }, 0.8);
+  // The letters fade up softly one after another, rest a moment, then the black screen lifts away.
+  el.querySelectorAll('.preloader-text path').forEach((letter, i) => {
+    animate(letter, { opacity: [0, 1], y: [14, 0] }, tween([0.22, 1, 0.36, 1], 1.1, 0.35 + i * 0.09));
+  });
   const timer = setTimeout(() => {
-    animate(el, { y: [0, -Math.max(1400, innerHeight)], filter: ['blur(0px)', 'blur(9px)'] }, tween([0.96, -0.02, 0.38, 1.01], 1)).then(() => el.remove());
-  }, 1600);
+    animate(el, { y: [0, -Math.max(1400, innerHeight)] }, tween([0.76, 0, 0.24, 1], 1.3)).then(() => el.remove());
+  }, PRELOADER_SECONDS * 1000);
   onCleanup(() => clearTimeout(timer));
 }
 
