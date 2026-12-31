@@ -9,9 +9,10 @@ export const site = {
   instagramHandle: '@mokiestudios',
   tagline: 'Live Brand Experiences',
   location: 'Beverly Hills, California',
-  // Where the contact form sends messages. Paste a form service address here
-  // (for example Formspree). While it is empty, the form opens an email draft instead.
+  // Where the contact form sends inquiries. Paste a form service address here (Web3Forms or Formspree),
+  // and its access key if it gives you one. While it is empty, the form opens an email draft instead.
   formEndpoint: '',
+  formKey: '',
 };
 
 export const nav = [
@@ -42,32 +43,6 @@ export const about = {
     'We turn the moments you share with your people into lasting relationships.',
   ],
 };
-
-export const services = [
-  {
-    title: 'Activations',
-    text: 'Pop-ups, immersive installations, retail experiences, product sampling, and sponsorship activations. Awareness, engagement, customer acquisition. Target budget: $20k+*',
-  },
-  {
-    title: 'Client & Partner Experiences',
-    text: 'Private dinners, executive hospitality, VIP gatherings, client appreciation, networking and referral events. Awareness, publicity, market introduction, recognition. Target budget: $10k+*',
-  },
-  {
-    title: 'Launches & Milestones',
-    text: 'Product launches, service launches, grand openings, rebrands, premieres, and corporate celebrations. Creative direction, demos, guest flow, venue, technical and live production. Target budget: $20k+*',
-  },
-  {
-    title: 'B2B & Industry Experiences',
-    text: 'Trade show exhibits, conference experiences, hospitality lounges, industry receptions, and branded environments. Lead generation, industry presence, competitive differentiation. Target budget: $20k+*',
-  },
-  {
-    title: 'Gifting & Send-Outs',
-    text: 'PR boxes, executive gifts, client appreciation, welcome kits, and custom mailers. Relationship nurturing, brand recognition. Target budget: $2k+*',
-  },
-];
-
-export const servicesNote =
-  '*Target budgets are for the total project. Every project is scoped individually.';
 
 // `image` is a file name from src/assets/images. `position` is optional.
 export const processIntro = 'A considered methodology guiding the entire project lifecycle.';

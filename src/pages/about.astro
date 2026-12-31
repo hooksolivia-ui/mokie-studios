@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import ContactBanner from '../components/ContactBanner.astro';
 import Img from '../components/Img.astro';
-import { services, servicesNote } from '../data/site.js';
+import { architecture as services } from '../data/offerings.js';
 ---
 <Base page="about">
   <div class="page">
@@ -28,7 +28,6 @@ import { services, servicesNote } from '../data/site.js';
               <p class="soft">{s.text}</p>
             </div>
           ))}
-          <p class="body-s soft">{servicesNote}</p>
         </div>
       </div>
     </section>

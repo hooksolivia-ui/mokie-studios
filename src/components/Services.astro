@@ -1,6 +1,6 @@
 ---
 // One Light. One offering at a time: the heading on the right, the words spread down the left, and its scene
-// glowing beside them. Next, a click in the light, or any name along the foot closes the light and opens it on another.
+// glowing beside them. A click in the light, or on any other name, closes the light and opens it on another.
 import SectionHead from './SectionHead.astro';
 import { heading, architecture } from '../data/offerings.js';
 ---
@@ -21,7 +21,6 @@ import { heading, architecture } from '../data/offerings.js';
         </article>
       ))}
     </div>
-    <button class="ak-next" type="button">Next</button>
     <div class="ak-list" role="group" aria-label="Services">{architecture.map((s, i) => <button type="button" class:list={[i === 0 && 'on']}>{s.title}</button>)}</div>
   </div>
 </section>
@@ -37,25 +36,24 @@ import { heading, architecture } from '../data/offerings.js';
   .ak-row p { font-size: 20px; line-height: 1.32; letter-spacing: -0.02em; text-wrap: pretty; width: 430px; max-width: 100%; }
   .ak-types { color: rgba(236, 235, 232, 0.66); }
   .ak-one { padding: 72px 0 0; }
-  .ak canvas, .ak-next, .ak-list { display: none; }
+  .ak canvas, .ak-list { display: none; }
   .ak:global(.live) { overflow: clip; }
   .ak:global(.live) .ak-floor { position: relative; margin: 0 min(-40px, calc(884px - 50vw)); height: calc(100vh - 176px); height: calc(100svh - 176px); min-height: 480px; max-height: 1160px; }
   .ak:global(.live) canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   /* A soft shadow down the left, behind the words. */
   .ak:global(.live) .ak-floor::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0.8) 22%, transparent 56%); }
-  .ak:global(.live) :is(.ak-one, .ak-next, .ak-list) { z-index: 1; }
+  .ak:global(.live) :is(.ak-one, .ak-list) { z-index: 1; }
   .ak:global(.live) .ak-one { position: absolute; inset: 0; padding: 0; pointer-events: none; visibility: hidden; opacity: 0; transition: opacity 0.3s, visibility 0s 0.3s; }
   .ak:global(.live) .ak-one:global(.on) { visibility: visible; opacity: 1; transition: opacity 0.6s 0.15s; }
   .ak:global(.live) .ak-info { position: absolute; bottom: 124px; left: max(40px, calc(50vw - 884px)); right: max(40px, calc(50vw - 884px)); }
   .ak:global(.live) :is(h3 span, .ak-row p) { pointer-events: auto; }
   .ak:global(.live) h3 span { width: fit-content; }
-  .ak:global(.live) .ak-next { display: block; position: absolute; top: 44%; right: max(40px, calc(50vw - 884px)); translate: 0 -50%; padding: 9px 15px; font-size: 13px; transition: border-color 0.4s, background-color 0.4s; }
   /* The other offerings, each a fine outline that warms to the light. The one that is open steps out of the row, and keeps its place in it. */
   .ak:global(.live) .ak-list { display: flex; justify-content: space-between; gap: 12px; position: absolute; bottom: 24px; left: max(40px, calc(50vw - 884px)); right: max(40px, calc(50vw - 884px)); }
-  .ak:global(.live) :is(.ak-list button, .ak-next) { cursor: pointer; font-family: Inter, sans-serif; font-weight: 400; font-variation-settings: 'opsz' 14; line-height: 1.25; letter-spacing: -0.005em; border: 1px solid rgba(236, 235, 232, 0.34); background: rgba(0, 0, 0, 0.28); }
+  .ak:global(.live) .ak-list button { cursor: pointer; font-family: Inter, sans-serif; font-weight: 400; font-variation-settings: 'opsz' 14; line-height: 1.25; letter-spacing: -0.005em; border: 1px solid rgba(236, 235, 232, 0.34); background: rgba(0, 0, 0, 0.28); }
   .ak:global(.live) .ak-list button { flex: 1 1 auto; padding: 14px 16px; text-align: center; text-wrap: balance; font-size: clamp(12.5px, 0.95vw, 16px); transition: opacity 0.4s, visibility 0s, border-color 0.4s, background-color 0.4s; }
-  .ak:global(.live) :is(.ak-list button, .ak-next):focus-visible { border-color: #f04a10; background: rgba(240, 74, 16, 0.24); }
-  @media (hover: hover) { .ak:global(.live) :is(.ak-list button, .ak-next):hover { border-color: #f04a10; background: rgba(240, 74, 16, 0.24); } }
+  .ak:global(.live) .ak-list button:focus-visible { border-color: #f04a10; background: rgba(240, 74, 16, 0.24); }
+  @media (hover: hover) { .ak:global(.live) .ak-list button:hover { border-color: #f04a10; background: rgba(240, 74, 16, 0.24); } }
   .ak:global(.live) .ak-list button:global(.on) { opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
   .ak :global(.section-head-row) { justify-content: flex-end; }
   @media (min-width: 810px) {
@@ -70,10 +68,9 @@ import { heading, architecture } from '../data/offerings.js';
     .ak-row { flex-direction: column; gap: 20px; margin-top: 24px; }
     .ak-row p { font-size: 17px; width: 100%; }
     .ak:global(.live) .ak-floor { margin: 0 -24px; min-height: 0; max-height: none; }
-    .ak:global(.live) .ak-info { top: var(--light); bottom: auto; left: 24px; right: 24px; }
-    .ak:global(.live) .ak-next { top: calc(var(--light) / 2); right: 16px; }
-    .ak:global(.live) .ak-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; left: 24px; right: 24px; bottom: 0; padding-top: 40px; }
-    .ak:global(.live) .ak-list button { font-size: 14px; padding: 12px 10px; min-height: 60px; }
+    .ak:global(.live) .ak-info { top: var(--words); bottom: auto; left: 24px; right: 24px; }
+    .ak:global(.live) .ak-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; left: 24px; right: 24px; bottom: auto; top: calc(var(--light) + 4px); }
+    .ak:global(.live) .ak-list button { font-size: 14px; padding: 8px 10px; min-height: 54px; }
     .ak:global(.live) .ak-list button:global(.on) { display: none; }
     .ak:global(.live) .ak-floor::after { display: none; }
   }

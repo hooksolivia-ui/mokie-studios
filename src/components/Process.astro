@@ -6,7 +6,6 @@ import { getImage } from 'astro:assets';
 import room from '../assets/images/process-room.jpg';
 import { process, processIntro } from '../data/site.js';
 import plan from '../assets/images/process-plan.png';
-const { flood = false } = Astro.props;
 const drawing = await getImage({ src: plan, width: 1640, quality: 90 });
 const img = await getImage({ src: room, width: 1640, quality: 82 });
 ---
@@ -15,7 +14,7 @@ const img = await getImage({ src: room, width: 1640, quality: 82 });
     <SectionHead title="Process" />
     <p class="pb-intro">{processIntro}</p>
   </div>
-  <div class="pb" data-process="room" data-flood={flood ? '' : undefined}>
+  <div class="pb" data-process="room">
     <div class="pb-screen">
       <canvas class="pb-canvas" data-src={img.src} data-plan={drawing.src} aria-hidden="true"></canvas>
       <ol class="pb-stages">

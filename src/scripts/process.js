@@ -190,7 +190,7 @@ function lightRoom(el, { listen, calm }) {
     const inward = calm ? 0 : (t + smooth(t)) / 2;
     gl.uniform2f(u.eye, 0.08 * inward, -0.03 - 0.03 * inward);
     gl.uniform1f(u.travel, 2 * inward);
-    gl.uniform1f(u.flood, 'flood' in el.dataset ? smooth((stage - 1.62) / 0.5) * (1 - 0.6 * smooth(stage - 2)) : 0);
+    gl.uniform1f(u.flood, smooth((stage - 1.62) / 0.5) * (1 - 0.6 * smooth(stage - 2)));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const loop = onScroll(listen, draw);

@@ -291,35 +291,6 @@ function setupPreloader() {
   });
 }
 
-// ---------- Contact form ----------
-
-function setupForm() {
-  const form = document.querySelector('.form');
-  if (!form) return;
-  const button = form.querySelector('.form-submit');
-  const label = button.querySelector('span');
-  const state = (name, text) => { button.dataset.state = name; label.textContent = text; };
-  listen(form, 'submit', async (e) => {
-    e.preventDefault();
-    if (button.dataset.state === 'loading') return;
-    const data = new FormData(form);
-    if (!form.dataset.endpoint) {
-      const body = [...data].map(([k, v]) => `${k}: ${v}`).join('\n');
-      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('New inquiry')}&body=${encodeURIComponent(body)}`;
-      return;
-    }
-    state('loading', 'SUBMIT');
-    try {
-      const r = await fetch(form.dataset.endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
-      if (!r.ok) throw new Error(r.status);
-      form.reset();
-      state('success', 'WE WILL BE IN TOUCH');
-    } catch {
-      state('error', 'SOMETHING WENT WRONG');
-    }
-  });
-}
-
 // ---------- Start, and restart after every page change ----------
 
 function start() {
@@ -346,7 +317,7 @@ function start() {
   setupFx();
   setupHover();
   setupMenu();
-  setupForm();
+  listen(window, 'mokie:top', () => (lenis ? lenis.scrollTo(0, { immediate: true, force: true }) : window.scrollTo(0, 0))); // the contact page, once an inquiry is sent
   const canvas = document.querySelector('.hero-glass');
   if (canvas) onCleanup(glass(canvas));
 

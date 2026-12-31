@@ -1,24 +1,47 @@
 ---
 import Base from '../layouts/Base.astro';
 import { site } from '../data/site.js';
+const investment = ['Under $25,000', '$25,000–$75,000', '$75,000+', 'Open to guidance'];
+const timing = ['As soon as possible', 'I have a date in mind', 'Flexible', 'Just exploring'];
 ---
 <Base page="contact">
   <div class="page">
-    <section class="contact-head">
-      <h1 class="h1" data-text="contact-title">What you’ve built deserves to be experienced exceptionally</h1>
-    </section>
+    <section class="ct" data-contact>
+      <div class="ct-say">
+        <p class="ct-label" data-text="contact-title">CONNECT WITH MOKIE</p>
+        <h1 class="ct-title" data-text="contact-title"><span>Let’s get</span> <span>acquainted.</span></h1>
+        <p class="ct-intro" data-text="contact-title">Whether you have a fully formed vision or are simply curious about what’s possible for your business, we’d love to hear from you.</p>
+      </div>
 
-    <section class="contact-form-section" data-fx="hero-up">
-      <h2 class="h2">GET IN TOUCH</h2>
-      <form class="form" data-endpoint={site.formEndpoint} data-email={site.email}>
-        <div class="form-row">
-          <label><span>FIRST NAME</span><input type="text" name="First Name" placeholder="First name" autocomplete="given-name" /></label>
-          <label><span>LAST NAME</span><input type="text" name="Last Name" placeholder="Last name" autocomplete="family-name" /></label>
+      <!-- Two people under one light. The one on the left walks over as the form is filled in, and they meet when it is sent. -->
+      <div class="ct-scene" aria-hidden="true"><canvas></canvas></div>
+
+      <form class="ct-form" method="post" action={site.formEndpoint || `mailto:${site.email}`} enctype={site.formEndpoint ? undefined : 'text/plain'} data-endpoint={site.formEndpoint} data-key={site.formKey} data-email={site.email} data-fx="hero-up">
+        <div class="ct-pair">
+          <div class="ct-field"><label for="ct-first">First name</label><input id="ct-first" type="text" name="First name" autocomplete="given-name" required data-missing="Please add your first name." aria-describedby="ct-first-note" /><p class="ct-note" id="ct-first-note"></p></div>
+          <div class="ct-field"><label for="ct-last">Last name</label><input id="ct-last" type="text" name="Last name" autocomplete="family-name" required data-missing="Please add your last name." aria-describedby="ct-last-note" /><p class="ct-note" id="ct-last-note"></p></div>
         </div>
-        <label><span>EMAIL</span><input type="email" name="Email" placeholder="you@company.com" autocomplete="email" /></label>
-        <label><span>MESSAGE</span><textarea name="Message" placeholder="Your objective, audience, budget and date"></textarea></label>
-        <button class="form-submit" type="submit" aria-live="polite"><span>SUBMIT</span></button>
+        <div class="ct-field"><label for="ct-email">Email address</label><input id="ct-email" type="email" name="email" autocomplete="email" inputmode="email" required data-missing="Please add your email address." data-wrong="That email address doesn’t look complete." aria-describedby="ct-email-note" /><p class="ct-note" id="ct-email-note"></p></div>
+        <div class="ct-pair">
+          <div class="ct-field"><label for="ct-company">Company name <i>Optional</i></label><input id="ct-company" type="text" name="Company name" autocomplete="organization" /></div>
+          <div class="ct-field"><label for="ct-phone">Phone number <i>Optional</i></label><input id="ct-phone" type="tel" name="Phone number" autocomplete="tel" /></div>
+        </div>
+        <div class="ct-field"><label for="ct-about">What brings you here? <i>Optional</i></label><textarea id="ct-about" name="What brings you here?" rows="3" placeholder="Tell us about your business, an idea, an upcoming project or something you’d like to achieve."></textarea></div>
+        <div class="ct-pair">
+          <div class="ct-field"><label for="ct-investment">Estimated investment <i>Optional</i></label><select id="ct-investment" name="Estimated investment"><option value="">Select</option>{investment.map((o) => <option>{o}</option>)}</select></div>
+          <div class="ct-field"><label for="ct-timing">Anticipated timing <i>Optional</i></label><select id="ct-timing" name="Anticipated timing"><option value="">Select</option>{timing.map((o) => <option>{o}</option>)}</select></div>
+        </div>
+        <input class="ct-trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="ct-foot">
+          <button class="ct-send" type="submit">Send inquiry</button>
+          <p class="ct-status" role="status"></p>
+        </div>
       </form>
+
+      <div class="ct-done" tabindex="-1" hidden>
+        <h2 class="ct-title"><span>Thank you,</span> <span class="ct-name"></span></h2>
+        <p class="ct-intro">We’re so glad you found us. We’ll be in touch soon.</p>
+      </div>
     </section>
 
     <section class="contact-info h3" data-fx="rise">
@@ -27,3 +50,78 @@ import { site } from '../data/site.js';
     </section>
   </div>
 </Base>
+<script>
+  import { contact } from '../scripts/contact.js';
+  contact();
+</script>
+<style>
+  .page { padding-top: 0; box-shadow: 0 0 0 100vw var(--black); clip-path: inset(0 -100vw); overflow: visible; }
+  .ct { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(48px, 7vw, 140px); margin-bottom: 140px; }
+  .ct-say { grid-area: 1 / 1; padding-top: 136px; position: relative; z-index: 1; }
+  .ct-label { font-size: 15px; line-height: 1; letter-spacing: 0.01em; }
+  .ct-title { font-weight: 600; font-size: clamp(52px, min(6.6vw, 12vh), 124px); letter-spacing: -0.03em; font-variant-ligatures: none; line-height: 0.92; margin: 26px 0 0 -0.05em; }
+  .ct-title span { display: block; overflow-wrap: anywhere; }
+  .ct-intro { margin-top: 30px; max-width: 470px; font-size: 20px; line-height: 1.32; letter-spacing: -0.02em; text-wrap: pretty; }
+  .ct-scene { grid-area: 2 / 1; position: relative; min-height: 360px; margin: 0 calc(var(--side) * -1) 0 calc(var(--side) * -1); }
+  .ct-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ct-form { grid-area: 1 / 2 / 3 / 3; padding-top: 140px; display: flex; flex-direction: column; gap: 30px; }
+  .ct-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 28px; }
+  .ct-pair:not(:first-child) { align-items: end; }
+  .ct-field { min-width: 0; }
+  .ct-field label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 16px; line-height: 1.2; letter-spacing: -0.02em; }
+  .ct-field i { font-style: normal; font-size: 13px; letter-spacing: -0.01em; color: rgba(236, 235, 232, 0.55); }
+  /* The line under a field is a hairline; the light runs along it while you are writing there. */
+  .ct :is(input:not(.ct-trap), textarea, select) {
+    display: block; width: 100%; height: 50px; margin: 0; padding: 8px 0; border: 0; border-radius: 0; outline: none; appearance: none; color: var(--white); color-scheme: dark; caret-color: #f04a10;
+    font: inherit; font-size: 20px; line-height: 1.3; letter-spacing: -0.02em;
+    background: linear-gradient(#f04a10, #f04a10) 0 100% / 0 2px no-repeat, linear-gradient(rgba(236, 235, 232, 0.45), rgba(236, 235, 232, 0.45)) 0 100% / 100% 1px no-repeat; transition: background-size 0.6s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  .ct :is(input:not(.ct-trap), textarea, select):focus { background-size: 100% 2px, 100% 1px; }
+  .ct textarea { height: auto; min-height: 104px; resize: none; field-sizing: content; padding: 12px 0 14px; }
+  .ct ::placeholder { color: rgba(236, 235, 232, 0.55); opacity: 1; }
+  .ct input:-webkit-autofill { -webkit-text-fill-color: var(--white); transition: background-color 99999s, background-size 0.6s; }
+  .ct .ct-field select { cursor: pointer; padding-right: 26px; }
+  .ct select:not(:global(.chosen)) { color: rgba(236, 235, 232, 0.55); }
+  .ct option { color: #ecebe8; background: #141210; }
+  .ct-field:has(select) { position: relative; }
+  .ct-field:has(select)::after { content: ''; position: absolute; right: 4px; bottom: 23px; width: 8px; height: 8px; border: solid var(--white); border-width: 0 1.5px 1.5px 0; rotate: 45deg; pointer-events: none; }
+  .ct-note { font-size: 14px; line-height: 1.3; letter-spacing: -0.01em; color: #ff8a5c; }
+  .ct-note:not(:empty) { padding-top: 8px; }
+  .ct-trap { position: absolute; left: -9999px; }
+  .ct-foot { display: flex; align-items: center; gap: 28px; margin-top: 10px; }
+  .ct-send { flex: none; cursor: pointer; padding: 19px 34px 20px; min-width: 176px; font-size: 18px; line-height: 1.2; letter-spacing: -0.02em; border: 1px solid rgba(236, 235, 232, 0.5); background: rgba(240, 74, 16, 0); transition: background-color 0.6s, border-color 0.6s; }
+  .ct-send:global(.ready) { background: #c23808; border-color: #c23808; }
+  .ct-send:focus-visible { outline: 2px solid var(--white); }
+  @media (hover: hover) { .ct-send:hover { border-color: #f04a10; background: rgba(240, 74, 16, 0.24); } .ct-send:global(.ready):hover { background: #d8420c; border-color: #d8420c; } }
+  .ct-send[aria-disabled='true'] { cursor: default; opacity: 0.6; }
+  .ct-status { font-size: 16px; line-height: 1.35; letter-spacing: -0.02em; text-wrap: pretty; }
+  .ct-status :global(a) { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Sent: the form gives way, the light opens wide and the two of them have met. */
+  .ct:global(.sent) { grid-template-rows: 1fr; min-height: max(560px, 100vh); min-height: max(560px, 100svh); margin-bottom: 60px; }
+  .ct:global(.sent) :is(.ct-say, .ct-form) { display: none; }
+  .ct:global(.sent) .ct-scene { grid-area: 1 / 1 / 2 / 3; }
+  .ct-done { grid-area: 1 / 1 / 2 / 3; position: relative; z-index: 1; padding-top: 136px; outline: none; max-width: 100%; }
+  .ct-done .ct-title { max-width: 62%; margin-top: 0; }
+  .ct-done .ct-intro { max-width: 330px; }
+
+  @media (max-width: 1199.98px) { .page { --side: 40px; } .ct { column-gap: 48px; } .ct-title { font-size: clamp(48px, 6.4vw, 80px); } }
+  @media (max-width: 809.98px) {
+    .page { --side: 24px; }
+    .ct { display: flex; flex-direction: column; margin-bottom: 88px; }
+    .ct-say { padding-top: 104px; }
+    .ct-title { font-size: min(15.2vw, 92px); margin-top: 18px; }
+    .ct-intro { font-size: 18px; margin-top: 22px; }
+    .ct-label { font-size: 14px; }
+    .ct-scene { min-height: 0; height: 210px; margin-top: 0; }
+    .ct-form { padding-top: 18px; gap: 26px; }
+    .ct-pair { grid-template-columns: 1fr; gap: 26px; }
+    .ct-pair:first-child { grid-template-columns: 1fr 1fr; gap: 20px; }
+    .ct-foot { flex-direction: column; align-items: stretch; gap: 18px; }
+    .ct:global(.sent) { min-height: 100vh; min-height: 100svh; margin-bottom: 40px; }
+    .ct:global(.sent) .ct-scene { flex: 1; min-height: 340px; }
+    .ct-done { padding-top: 112px; order: -1; }
+    .ct-done .ct-title { max-width: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ct * { transition: none !important; } }
+</style>

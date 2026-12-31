@@ -97,12 +97,12 @@ function figure(g, L, w, s, skirt) {
   g.fill('nonzero');
 }
 
-export function crowdAbove(canvas, { listen, calm, plan }) {
+export function crowdAbove(canvas, { listen, calm, plan, scenes = FORMS }) {
   const own = canvas.getContext('2d'), sheet = document.createElement('canvas'), s = sheet.getContext('2d', { willReadFrequently: false });
   let c = own;
   const troupe = () => Array.from({ length: COUNT }, (_, i) => ({ ...away(i), vx: 0, vy: 0, go: 0, step: rnd(i, 8) * 9, pace: 0.8 + rnd(i, 6) * 0.4, tall: 0.92 + rnd(i, 12) * 0.16, coat: COATS[Math.floor(rnd(i, 10) * COATS.length)], hair: HAIR[Math.floor(rnd(i, 11) * HAIR.length)], skirt: rnd(i, 15) > 0.66 }));
   // Every pool has a crowd of its own. Only the one in the middle moves; the others hold their places.
-  const casts = FORMS.map((F) => ({ people: troupe(), goals: null, t: 40 })), rest = document.createElement('canvas');
+  const casts = scenes.map((F) => ({ people: troupe(), goals: null, t: 40 })), rest = document.createElement('canvas');
   let people = casts[0].people, kept = false, form = 0, since = 0, id = 0, last = 0, t = 40, want = 40, base = 40, mouse = null, view = null, seen = false, fresh = true; const pool = document.createElement('canvas');
 
   // One pool of light with a little texture, painted once and stretched to wherever it is needed.
@@ -190,7 +190,7 @@ export function crowdAbove(canvas, { listen, calm, plan }) {
     if (sized) { canvas.width = X; canvas.height = Y; const q = d > 1 ? 0.6 : 0.85; sheet.width = Math.round(X * q); sheet.height = Math.round(Y * q); }
     const { spots, moving } = plan(calm || fresh ? 1 : dt), at = view = spots[form], q = sheet.width / w;
     if (moving || sized) kept = false;
-    const F = FORMS[form], tilt = F.tilt || 0, cs = Math.cos(tilt), sn = Math.sin(tilt);
+    const F = scenes[form], tilt = F.tilt || 0, cs = Math.cos(tilt), sn = Math.sin(tilt);
     let still = !moving && Math.abs(want - t) < 0.02 && since > 1.5;
     const goals = people.map((p, i) => {
       const o = F.place(i), to = o.walk ? { ...o, ...o.walk(calm ? 40 : t) } : { ...o };
@@ -219,8 +219,8 @@ export function crowdAbove(canvas, { listen, calm, plan }) {
       s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-over'; s.globalAlpha = 1; s.fillStyle = '#fff'; s.fillRect(0, 0, sheet.width, sheet.height);
       s.globalCompositeOperation = 'darken'; // overlapping shadows never get darker
       // Nobody shows outside their light.
-      const show = list.map((n) => { const o = spots[n], a = casts[n]; return a.people.map((p, i) => (p.gone ? 0 : (a.goals[i].fade ?? 1) * Math.max(0, Math.min(1, (0.96 - Math.hypot((p.x * o.k) / o.rx, (p.y * o.k) / o.ry)) * 6)) * (o.keep ? Math.max(0, Math.min(1, Math.max(o.x + p.x * o.k - o.keep.right, o.y + p.y * o.k - o.keep.bottom) / 40)) * Math.max(0, Math.min(1, Math.max(o.keep.next[0] - o.x - p.x * o.k, Math.abs(o.y + p.y * o.k - o.keep.next[1] + 22) - 44) / 24)) : 1))); });
-      const sets = (pass, use) => list.forEach((n) => { use(spots[n]); FORMS[n].set(tools(FORMS[n].tilt || 0, pass)); });
+      const show = list.map((n) => { const o = spots[n], a = casts[n]; return a.people.map((p, i) => (p.gone ? 0 : (a.goals[i].fade ?? 1) * Math.max(0, Math.min(1, (0.96 - Math.hypot((p.x * o.k) / o.rx, (p.y * o.k) / o.ry)) * 6)) * (o.keep ? Math.max(0, Math.min(1, Math.max(o.x + p.x * o.k - o.keep.right, o.y + p.y * o.k - o.keep.bottom) / 40)) : 1))); });
+      const sets = (pass, use) => list.forEach((n) => { use(spots[n]); scenes[n].set(tools(scenes[n].tilt || 0, pass)); });
       const each = (use, g, fn) => { list.forEach((n, m) => { use(spots[n]); casts[n].people.forEach((p, i) => { if (show[m][i]) { g.globalAlpha = show[m][i]; fn(p, casts[n].goals[i]); } }); }); g.globalAlpha = 1; };
       sets('floor', world); sets('shade', under);
       each(under, s, (p, to) => shadow(p, to.sit && p.go < 0.3));
@@ -243,7 +243,7 @@ export function crowdAbove(canvas, { listen, calm, plan }) {
     if (seen && !calm && !still) ask(); // nothing moves unless the visitor does
   };
   casts.forEach((a, n) => {
-    const F = FORMS[n], tilt = F.tilt || 0, cs = Math.cos(tilt), sn = Math.sin(tilt);
+    const F = scenes[n], tilt = F.tilt || 0, cs = Math.cos(tilt), sn = Math.sin(tilt);
     a.goals = a.people.map((p, i) => {
       const o = F.place(i), to = o.walk ? { ...o, ...o.walk(a.t) } : { ...o };
       if (!to.gone) { const { x, y } = to; to.x = x * cs - y * sn; to.y = x * sn + y * cs; to.a += tilt; }

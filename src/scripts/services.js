@@ -1,39 +1,24 @@
 // Behaviour for the services section on the home page.
 import { crowdAbove } from './crowd.js';
-
-// Starts `fn` on every page view that has the element, and tidies up when leaving.
-function mount(selector, fn) {
-  let end = null;
-  const start = () => {
-    end?.();
-    const el = document.querySelector(selector);
-    if (!el) { end = null; return; }
-    const stop = new AbortController();
-    const listen = (t, type, f, o) => t.addEventListener(type, f, { ...o, signal: stop.signal });
-    const more = fn(el, { listen, calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
-    end = () => { stop.abort(); more?.(); end = null; };
-  };
-  document.addEventListener('astro:page-load', start);
-  document.addEventListener('astro:before-swap', () => end?.());
-}
+import { mount } from './mount.js';
 
 // One offering at a time, filling the screen. The light closes on this one and opens on the next, as it does when the site opens.
 export const above = () => mount('[data-above]', (el, { listen, calm }) => {
   const stage = el.querySelector('.ak-floor'), canvas = el.querySelector('canvas');
   const parts = [...el.querySelectorAll('.ak-one')], names = parts.map((x) => x.querySelector('h3')), infos = parts.map((x) => x.querySelector('.ak-info'));
-  const next = el.querySelector('.ak-next'), list = el.querySelector('.ak-list'), picks = [...list.children], N = parts.length, round = (n) => ((n % N) + N) % N;
+  const list = el.querySelector('.ak-list'), picks = [...list.children], N = parts.length, round = (n) => ((n % N) + N) % N;
   let on = 0, to = 0, iris = 1, id = 0, last = 0, spot = null;
   el.classList.add('live');
-  // Nobody walks behind the name, or behind Next: the crowd is gone by the time it gets there.
+  // Nobody walks behind the name: the crowd is gone by the time it gets there.
   const keep = () => {
     const box = stage.getBoundingClientRect(), lines = [...names[on].children].map((x) => x.getBoundingClientRect());
-    const n = next.getBoundingClientRect();
-    spot.keep = innerWidth < 810 ? null : { next: [n.left - box.left - 56, (n.top + n.bottom) / 2 - box.top], right: Math.max(...lines.map((x) => x.right)) - box.left + 24, bottom: Math.max(...lines.map((x) => x.bottom)) - box.top + 16 };
+    spot.keep = innerWidth < 810 ? null : { right: Math.max(...lines.map((x) => x.right)) - box.left + 24, bottom: Math.max(...lines.map((x) => x.bottom)) - box.top + 16 };
   };
   const measure = () => {
-    const tall = innerWidth < 810, w = stage.clientWidth, L = Math.min(w, 600); // on a phone the light sits above the words
-    stage.style.height = tall ? L + Math.max(...infos.map((x) => x.offsetHeight)) + list.offsetHeight + 'px' : '';
+    const tall = innerWidth < 810, w = stage.clientWidth, L = Math.min(w * 0.74, 480), top = L + list.offsetHeight + 36; // on a phone: the light, the other names, then the words
+    stage.style.height = tall ? top + Math.max(...infos.map((x) => x.offsetHeight)) + 'px' : '';
     stage.style.setProperty('--light', L + 'px');
+    stage.style.setProperty('--words', top + 'px');
     const h = stage.clientHeight;
     spot = tall ? { x: w / 2, y: L / 2, rx: w * 0.72, ry: L * 0.54, k: Math.min(w / 900, L / 700), dim: 0 }
       : { x: w * 0.7, y: h * 0.44, rx: Math.min(w * 0.4, h * 0.92), ry: h * 0.49, k: Math.min((w * 0.62) / 1000, h / 850), dim: 0 };
@@ -44,7 +29,6 @@ export const above = () => mount('[data-above]', (el, { listen, calm }) => {
   const crowd = crowdAbove(canvas, { listen, calm, plan: () => ({ spots: parts.map((_, i) => (i === on ? spot : away)), moving: false }) });
   const show = () => {
     parts.forEach((x, i) => x.classList.toggle('on', i === on));
-    next.setAttribute('aria-label', 'Next: ' + names[round(on + 1)].textContent);
     keep();
     crowd.go(on);
   };
@@ -73,15 +57,11 @@ export const above = () => mount('[data-above]', (el, { listen, calm }) => {
   show();
   picks.forEach((x, i) => listen(x, 'click', (e) => {
     if (i !== to) choose(i);
-    if (!e.detail) next.focus({ preventScroll: true }); // from a keyboard: this button is about to leave, so hand over to Next
-    // On a phone the list sits under the words, so come back up to the light.
-    const top = stage.getBoundingClientRect().top - 72;
-    if (innerWidth < 810 && top < 0) window.scrollBy({ top, behavior: calm ? 'instant' : 'smooth' });
+    if (!e.detail) picks[round(i + 1)].focus({ preventScroll: true }); // from a keyboard: this button is about to leave, so hand over to its neighbour
   }));
   mark();
-  // A click anywhere in the light, or on Next, moves on.
-  [canvas, next].forEach((x) => listen(x, 'click', () => choose(to + 1)));
-  listen(next, 'keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); choose(to + (e.key === 'ArrowLeft' ? -1 : 1)); } });
+  // A click anywhere in the light moves on.
+  listen(canvas, 'click', () => choose(to + 1));
   let touch = null;
   listen(canvas, 'touchstart', (e) => { touch = e.touches[0]; }, { passive: true });
   listen(canvas, 'touchend', (e) => {
