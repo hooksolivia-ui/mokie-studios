@@ -35,7 +35,7 @@ export const building = () => mount('[data-building]', (el, { listen, calm }) =>
 export const above = () => mount('[data-above]', (el, { listen, calm }) => {
   const stage = el.querySelector('.ak-floor'), canvas = el.querySelector('canvas');
   const parts = [...el.querySelectorAll('.ak-one')], names = parts.map((x) => x.querySelector('h3')), infos = parts.map((x) => x.querySelector('.ak-info'));
-  const side = el.classList.contains('side'), [back, next] = el.querySelectorAll('.ak-go'), N = parts.length, round = (n) => ((n % N) + N) % N;
+  const side = el.classList.contains('side'), next = el.querySelector('.ak-next'), N = parts.length, round = (n) => ((n % N) + N) % N;
   let on = 0, to = 0, iris = 1, id = 0, last = 0, spot = null;
   el.classList.add('live');
   const measure = () => {
@@ -45,15 +45,12 @@ export const above = () => mount('[data-above]', (el, { listen, calm }) => {
     const h = tall ? L : stage.clientHeight, y = h * (tall ? 0.5 : 0.41);
     spot = side && !tall ? { x: w * 0.7, y: h * 0.47, rx: Math.min(w * 0.4, h * 0.92), ry: h * 0.55, k: Math.min((w * 0.62) / 1000, h / 780), dim: 0 }
       : { x: w / 2, y, rx: tall ? w * 0.72 : Math.min(w * 0.56, h * 1.12), ry: h * (tall ? 0.54 : 0.5), k: tall ? Math.min(w / 900, L / 700) : Math.min(w / 1000, h / 850), dim: 0 };
-    // The arrows sit level with the scene, or a little higher when the name reaches up that far.
-    stage.style.setProperty('--y', (tall || side ? y : Math.min(y, h - 44 - Math.max(...infos.map((x) => x.offsetHeight)) - 64)) + 'px');
   };
   measure();
   const away = { x: -999, y: -999, rx: 0.01, ry: 0.01, k: 0.01, dim: 0 };
   const crowd = crowdAbove(canvas, { listen, calm, plan: () => ({ spots: parts.map((_, i) => (i === on ? spot : away)), moving: false }) });
   const show = () => {
     parts.forEach((x, i) => x.classList.toggle('on', i === on));
-    back.setAttribute('aria-label', 'Previous: ' + names[round(on - 1)].textContent);
     next.setAttribute('aria-label', 'Next: ' + names[round(on + 1)].textContent);
     crowd.go(on);
   };
@@ -78,8 +75,9 @@ export const above = () => mount('[data-above]', (el, { listen, calm }) => {
     id ||= requestAnimationFrame(frame);
   };
   show();
-  listen(back, 'click', () => choose(to - 1));
-  listen(next, 'click', () => choose(to + 1));
+  // The scene is the control: move the mouse and the crowd makes way, click and the light moves on. The line of words does the same for a keyboard.
+  [canvas, next].forEach((x) => listen(x, 'click', () => choose(to + 1)));
+  listen(next, 'keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); choose(to + (e.key === 'ArrowLeft' ? -1 : 1)); } });
   let touch = null;
   listen(canvas, 'touchstart', (e) => { touch = e.touches[0]; }, { passive: true });
   listen(canvas, 'touchend', (e) => {

@@ -1,6 +1,6 @@
 // The approved Service Architecture copy, shared by every design under review.
 // `lines` only says where a title may break when it is set on two lines.
-export const heading = 'Service Architecture';
+export const heading = 'How We Collaborate';
 export const architecture = [
   {
     title: 'Experiential Marketing & Brand Activations', lines: ['Experiential Marketing', '& Brand Activations'],
