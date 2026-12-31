@@ -1,13 +1,13 @@
 ---
 // Unlisted pages for reviewing the Service Architecture designs on the real home page. Delete once one is chosen.
-// (E to I grew into J; their old links show it.)
+// (E to J grew into K; their old links show it.)
 import Home from '../../components/Home.astro';
 import D from '../../components/architecture/OptionD.astro';
-import J from '../../components/architecture/OptionJ.astro';
-export const getStaticPaths = () => ['d', 'e', 'f', 'g', 'h', 'i', 'j'].map((option) => ({ params: { option } }));
+import K from '../../components/architecture/OptionK.astro';
+export const getStaticPaths = () => ['d', 'e', 'f', 'g', 'h', 'i', 'j', 'k'].map((option) => ({ params: { option } }));
 const { option } = Astro.params;
 ---
-<Home services={option === 'd' ? D : J} preview />
+<Home services={option === 'd' ? D : K} preview />
 <style>
   /* On screens wider than the page, keep the margins black instead of letting the hero show down the sides. */
   :global(.home) { box-shadow: 0 0 0 100vw #000; clip-path: inset(0 -100vw); }

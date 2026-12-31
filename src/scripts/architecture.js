@@ -31,77 +31,64 @@ export const building = () => mount('[data-building]', (el, { listen, calm }) =>
   return () => io.disconnect();
 });
 
-// J: five pools of light on one dark floor, and the one you are looking at is always in the middle.
-// Press another (or swipe on a phone) and the floor moves until it is, while the crowd rearranges.
+// K: one offering at a time, filling the screen. The light closes on this one and opens on the next, as it does when the site opens.
 export const above = () => mount('[data-above]', (el, { listen, calm }) => {
-  const stage = el.querySelector('.aj-floor'), canvas = el.querySelector('canvas');
-  const parts = [...el.querySelectorAll('.aj-one')], buttons = [...el.querySelectorAll('.aj-lights button')], N = parts.length;
-  const names = parts.map((x) => x.querySelector('h3')), infos = parts.map((x) => x.querySelector('.aj-info')), glow = parts.map(() => 0);
-  let on = 0, to = 0, turn = 0, over = -1, L = null;
+  const stage = el.querySelector('.ak-floor'), canvas = el.querySelector('canvas');
+  const parts = [...el.querySelectorAll('.ak-one')], names = parts.map((x) => x.querySelector('h3')), infos = parts.map((x) => x.querySelector('.ak-info'));
+  const [back, next] = el.querySelectorAll('.ak-go'), N = parts.length, round = (n) => ((n % N) + N) % N;
+  let on = 0, to = 0, iris = 1, id = 0, last = 0, spot = null;
   el.classList.add('live');
-  const mix = (a, b, m) => a + (b - a) * m, round = (v) => ((v % N) + N) % N, near = (v) => round(v + N / 2) - N / 2;
   const measure = () => {
-    const tall = innerWidth < 810, w = stage.clientWidth, h = (list) => Math.max(...list.map((x) => x.offsetHeight));
-    buttons.forEach((b) => { b.style.paddingTop = 0; b.style.width = (tall ? (w - 48) / 2 : w * 0.18) + 'px'; });
-    const say = h(names), tell = h(infos), tag = h(buttons), wide = 1.24;
-    let r, rows = 0, lit;
-    if (tall) { r = Math.min(((w - 48) / 2 - 8) / 2 / wide, 96); lit = Math.min(w * 0.86, 520); rows = 2 * (r * 2 + tag + 26) + 20; stage.style.height = say + lit + tell + rows + 'px'; infos.forEach((x) => { x.style.top = say + lit + 'px'; }); }
-    else { stage.style.height = ''; infos.forEach((x) => { x.style.top = ''; }); lit = stage.clientHeight - say - tell; r = 0; }
-    const big = tall ? w : Math.min(w * 0.54, lit * 1.42);
-    if (!tall) r = Math.min(((w - big * 1.04) / 4 - 16) / wide, lit * 0.27);
-    buttons.forEach((b) => { b.style.paddingTop = r * 2 + 8 + 'px'; });
-    L = { tall, w, say, lit, tell, tag, r, wide, big, less: buttons[0].offsetWidth, k: tall ? Math.min(w / 1010, lit / 720) : Math.min(big / 960, lit / 700) };
-  };
-  // The ones that wait: the next and the last, either side of the middle (on a phone, all four, two by two beneath).
-  const seat = (n) => {
-    if (L.tall) return { x: L.w / 2 + (n % 2 ? 1 : -1) * (L.w - 48) / 4, y: L.say + L.lit + L.tell + 20 + L.r + (n > 1 ? L.r * 2 + L.tag + 26 : 0) };
-    const side = (L.w - L.big * 1.04) / 4, y = L.say + L.lit / 2, far = L.r * L.wide * 1.3; // one each side; the other two are out of sight until their turn
-    return { x: [L.w - side, L.w + far, -far, side][n], y };
-  };
-  // Where light i is while the floor is at `turn`.
-  const place = (i) => {
-    const t = round(i - turn), a = Math.floor(t), m = t - a, big = { x: L.w / 2, y: L.say + L.lit / 2 };
-    const one = a === 0 ? big : seat(a - 1), two = a === N - 1 ? big : seat(a), hop = L.tall ? a > 0 && a < N - 1 : a === 2; // the long way round is skipped: it dims out here and up there
-    return { x: hop ? (m < 0.5 ? one : two).x : mix(one.x, two.x, m), y: hop ? (m < 0.5 ? one : two).y : mix(one.y, two.y, m), o: Math.max(0, 1 - Math.min(t, N - t)), here: hop ? Math.max(0.02, Math.abs(1 - 2 * m)) : 1 };
-  };
-  const put = () => parts.map((_, i) => {
-    const { x, y, o, here } = place(i), ease = o * o * (3 - 2 * o), lift = here * (1 + glow[i] * 0.09 * (1 - ease));
-    buttons[i].style.transform = `translate(${x - L.less / 2}px, ${y - L.r}px)`;
-    buttons[i].style.opacity = Math.max(0, 1 - o * 2.5) * here;
-    buttons[i].style.visibility = x < 0 || x > L.w ? 'hidden' : '';
-    const rx = mix(L.r * L.wide, L.tall ? L.w * 0.6 : L.big * 0.52, ease) * lift, ry = mix(L.r, L.lit * 0.53, ease) * lift;
-    return { x, y, rx, ry, k: mix((L.r * L.wide * 2) / 1040, L.k, ease) * lift, dim: 1 - Math.max(ease, glow[i]) };
-  });
-  const plan = (dt) => {
-    let moving = false;
-    const ease = (from, end, rate) => { const v = dt >= 1 || Math.abs(end - from) < 0.002 ? end : from + (end - from) * (1 - Math.exp(-dt * rate)); if (v !== end) moving = true; return v; };
-    turn = ease(turn, to, 3.4);
-    for (let i = 0; i < N; i++) glow[i] = ease(glow[i], i === over ? 1 : 0, 9);
-    return { spots: put(), moving };
+    const tall = innerWidth < 810, w = stage.clientWidth, h = (list) => Math.max(...list.map((x) => x.offsetHeight)), say = h(names), tell = h(infos);
+    stage.style.height = tall ? say + Math.min(w * 1.02, 620) + tell + 'px' : '';
+    const lit = stage.clientHeight - say - tell, y = say + lit / 2;
+    spot = { x: w / 2, y, rx: tall ? w * 0.72 : Math.min(w * 0.5, lit * 1.25), ry: lit * (tall ? 0.6 : 0.58), k: tall ? Math.min(w / 900, lit / 680) : Math.min(w / 1000, lit / 690), dim: 0 };
+    stage.style.setProperty('--y', y + 'px');
   };
   measure();
-  const crowd = crowdAbove(canvas, { listen, calm, plan });
-  const show = () => parts.forEach((x, i) => { x.classList.toggle('on', i === on); buttons[i].classList.toggle('on', i === on); buttons[i].setAttribute('aria-pressed', i === on); });
-  const choose = (n) => {
-    n = round(n); to += near(n - round(to)); on = n; over = -1;
-    show(); crowd.go(n);
-    // On a phone, come back up if the name has scrolled out of view.
-    const top = stage.getBoundingClientRect().top - 72;
-    if (L.tall && top < 0) window.scrollBy({ top, behavior: calm ? 'instant' : 'smooth' });
+  const away = { x: -999, y: -999, rx: 0.01, ry: 0.01, k: 0.01, dim: 0 };
+  const crowd = crowdAbove(canvas, { listen, calm, plan: () => ({ spots: parts.map((_, i) => (i === on ? spot : away)), moving: false }) });
+  const show = () => {
+    parts.forEach((x, i) => x.classList.toggle('on', i === on));
+    back.setAttribute('aria-label', 'Previous: ' + names[round(on - 1)].textContent);
+    next.setAttribute('aria-label', 'Next: ' + names[round(on + 1)].textContent);
+    crowd.go(on);
   };
-  show(); crowd.go(0); put();
-  buttons.forEach((b, i) => {
-    listen(b, 'click', () => { if (i !== on) choose(i); });
-    listen(b, 'pointerenter', (e) => { if (e.pointerType === 'mouse' && i !== on) { over = i; crowd.ask(); } });
-    listen(b, 'pointerleave', () => { over = -1; crowd.ask(); });
-  });
+  const mask = () => {
+    const e = iris * iris * (3 - 2 * iris), a = iris < 1 ? `radial-gradient(ellipse ${(spot.rx * 1.3 * e).toFixed(1)}px ${(spot.ry * 1.3 * e).toFixed(1)}px at ${spot.x}px ${spot.y}px, #000 45%, transparent 100%)` : '';
+    canvas.style.maskImage = canvas.style.webkitMaskImage = a;
+  };
+  const frame = (now) => {
+    const dt = Math.min((now - (last || now)) / 1000, 0.05);
+    last = now;
+    const shut = to !== on;
+    iris = Math.max(0, Math.min(1, iris + (shut ? -dt / 0.38 : dt / 0.75)));
+    if (shut && iris === 0) { on = to; show(); }
+    mask();
+    id = iris < 1 || to !== on ? requestAnimationFrame(frame) : 0;
+    if (!id) last = 0;
+  };
+  const choose = (n) => {
+    to = round(n);
+    el.classList.remove('types');
+    if (calm) { on = to; show(); return; }
+    parts[on].classList.toggle('on', to === on); // the words leave as the light closes
+    id ||= requestAnimationFrame(frame);
+  };
+  show();
+  listen(back, 'click', () => choose(to - 1));
+  listen(next, 'click', () => choose(to + 1));
+  el.querySelectorAll('.ak-more').forEach((b) => listen(b, 'click', () => el.classList.toggle('types')));
+  const tell = () => el.querySelectorAll('.ak-more').forEach((b) => { const open = el.classList.contains('types'); b.setAttribute('aria-expanded', open); b.textContent = open ? 'Close' : 'Project types'; });
+  const watch = new MutationObserver(tell);
+  watch.observe(el, { attributes: true, attributeFilter: ['class'] });
   let touch = null;
   listen(canvas, 'touchstart', (e) => { touch = e.touches[0]; }, { passive: true });
   listen(canvas, 'touchend', (e) => {
     const end = e.changedTouches[0], x = end.clientX - touch.clientX, y = end.clientY - touch.clientY;
-    if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y) * 1.6) choose(on - Math.sign(x));
+    if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y) * 1.6) choose(to - Math.sign(x));
   }, { passive: true });
-  const again = () => { measure(); put(); crowd.ask(); };
+  const again = () => { measure(); mask(); crowd.go(on); };
   listen(window, 'resize', again);
   document.fonts?.ready.then(() => el.isConnected && again());
   let was = null;
@@ -113,5 +100,5 @@ export const above = () => mount('[data-above]', (el, { listen, calm }) => {
   });
   listen(stage, 'pointerleave', () => { was = null; crowd.leave(); });
   listen(window, 'scroll', () => crowd.move(40 - el.getBoundingClientRect().top / 90), { passive: true }); // and a few steps as the page scrolls
-  return () => crowd.stop();
+  return () => { cancelAnimationFrame(id); watch.disconnect(); crowd.stop(); };
 });
