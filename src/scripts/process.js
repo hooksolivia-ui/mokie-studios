@@ -161,11 +161,16 @@ function lightRoom(el, { listen, calm }) {
   el.classList.add('live');
 
   let ready = false;
+  // With a mouse the page moves in steps, so the scene glides after it instead of jumping. A finger already moves smoothly.
+  const glide = !calm && matchMedia('(pointer: fine)').matches;
+  let top = null, last = 0;
   const draw = () => {
-    const box = el.getBoundingClientRect();
-    if (box.top > innerHeight || box.bottom < 0) return;
+    const box = el.getBoundingClientRect(), now = performance.now(), dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+    if (box.top > innerHeight || box.bottom < 0) { top = null; last = 0; return; }
+    top = top === null || !glide ? box.top : top + (box.top - top) * (1 - Math.exp(-dt * 5.5));
+    if (Math.abs(box.top - top) < 0.5) { top = box.top; last = 0; } else { last = now; loop.ask(); }
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    const along = clamp(-box.top / (box.height - h)) * 4;
+    const along = clamp(-top / (box.height - h)) * 4;
     const step = Math.min(3, Math.floor(along));
     const part = along - step;
     // Every stage holds, then hands over to the next.
@@ -180,11 +185,11 @@ function lightRoom(el, { listen, calm }) {
     gl.uniform2f(u.res, W, H);
     gl.uniform2f(u.img, image.naturalWidth, image.naturalHeight);
     // The light searches as you scroll: right, left, then onto the centre.
-    const s = clamp((innerHeight - box.top) / (innerHeight + box.height / 8));
+    const s = clamp((innerHeight - top) / (innerHeight + box.height / 8));
     gl.uniform2f(u.spot, 0.52 + 0.3 * Math.cos(s * 5.2) * (1 - s * 0.7), 0.62 + 0.1 * Math.sin(s * 6));
     gl.uniform1f(u.ridges, Math.max(1, Math.round(w / (w < 810 ? 20 : 28))));
     gl.uniform1f(u.stage, stage);
-    gl.uniform1f(u.lamp, 0.3 + 0.7 * smooth(1 - box.top / innerHeight));
+    gl.uniform1f(u.lamp, 0.3 + 0.7 * smooth(1 - top / innerHeight));
     // One slow glide inward, moved only by scrolling: it starts in the drawing and carries on through the real piece.
     const t = clamp((along - 0.7) / 2);
     const inward = calm ? 0 : (t + smooth(t)) / 2;
