@@ -1,0 +1,39 @@
+---
+// The Studio introduction. A line of light in the dark that draws apart as you arrive. The same curtains open the Studio page.
+import { getImage } from 'astro:assets';
+import photo from '../assets/images/scene-curtain.jpg';
+import { studio } from '../data/site.js';
+const room = (await getImage({ src: photo, width: 1920, format: 'webp', quality: 88 })).src;
+---
+<section class="ec" id="studio" data-door>
+  <canvas aria-hidden="true" data-room={room}></canvas>
+  <div class="ec-words">
+    <p class="ec-label">{studio.label}</p>
+    <h2 class="ec-title"><span>Your business,</span> <span>experienced</span> <span>d<i>iff</i>erently.</span></h2>
+    <p class="ec-text">{studio.text}</p>
+    <a href="/about">{studio.more}</a>
+  </div>
+</section>
+<script>
+  import { door } from '../scripts/studio.js';
+  door();
+</script>
+<style>
+  .ec { position: relative; width: 100vw; margin-left: calc(50% - 50vw); padding: 0 max(40px, calc(50vw - 884px)); height: max(640px, 100vh); height: max(640px, 100svh); max-height: 1200px; background: #000; }
+  .ec canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ec-words { position: relative; height: 100%; display: flex; flex-direction: column; align-items: flex-start; padding: 88px 0 64px; }
+  .ec-label { font-size: 20px; line-height: 1; letter-spacing: -0.02em; }
+  .ec-title { font-weight: 600; font-size: clamp(56px, min(7vw, 13vh), 136px); line-height: 0.96; letter-spacing: -0.036em; font-variant-ligatures: none; margin: 28px 0 auto -0.05em; }
+  .ec-title span { display: block; }
+  .ec-title i { font-style: normal; letter-spacing: 0.026em; } /* keeps the f’s from touching */
+  .ec-text { max-width: 24em; font-size: clamp(18px, 1.4vw, 24px); line-height: 1.3; letter-spacing: -0.02em; text-wrap: pretty; }
+  .ec a { margin-top: 24px; padding-bottom: 3px; font-size: clamp(18px, 1.4vw, 24px); letter-spacing: -0.02em; line-height: 1.3; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat; transition: background-size 0.5s cubic-bezier(0.3, 0, 0.1, 1); }
+  @media (hover: hover) { .ec a:hover { background-size: 0 1.5px; background-position: 100% 100%; } }
+  @media (max-width: 809.98px) {
+    .ec { padding: 0 24px; height: auto; max-height: none; }
+    .ec-words { padding: 40px 0 72px; height: auto; }
+    .ec-title { font-size: 13.9vw; margin: 20px 0 128vw -0.05em; }
+    .ec-text, .ec a { font-size: 18px; }
+    .ec-label { font-size: 17px; }
+  }
+</style>

@@ -2,14 +2,12 @@
 import Base from '../layouts/Base.astro';
 import Preloader from './Preloader.astro';
 import SectionHead from './SectionHead.astro';
-import Divider from './Divider.astro';
-import LineButton from './LineButton.astro';
 import WorkCard from './WorkCard.astro';
 import ContactBanner from './ContactBanner.astro';
-import Img from './Img.astro';
-import { hero, about } from '../data/site.js';
+import { hero } from '../data/site.js';
 import { projects } from '../data/projects.js';
 import Process from './Process.astro';
+import Studio from './StudioIntro.astro';
 import Services from './Services.astro';
 ---
 <Base page="home">
@@ -31,26 +29,7 @@ import Services from './Services.astro';
   </section>
 
   <div class="home">
-    <section class="section">
-      <SectionHead title="About" note="(Who we are)" />
-      <div class="home-about" data-fx="rise-far">
-        <p class="h1 home-about-title indent" data-text="words">{about.headline}</p>
-        <div class="home-about-row">
-          <div class="home-about-image">
-            <div class="home-about-photo" data-scroll="zoom">
-              <Img file="about-portrait.jpg" alt="Portrait half in shadow" position="center top" sizes="(max-width: 1199px) 100vw, 612px" />
-            </div>
-          </div>
-          <div class="home-about-text">
-            <div class="home-about-paragraphs body-l soft">
-              <p>{about.paragraphs[0]}</p>
-              <p class="home-about-second">{about.paragraphs[1]}</p>
-            </div>
-            <LineButton href="/about" label="Read more" />
-          </div>
-        </div>
-      </div>
-    </section>
+    <Studio />
 
     <Services />
 
@@ -59,7 +38,7 @@ import Services from './Services.astro';
       <div class="works">
         <div class="works-grid">
           {projects.slice(0, 3).map((p) => (
-            <WorkCard project={p} fx="rise" sizes="(max-width: 809px) 100vw, (max-width: 1199px) 50vw, 600px" />
+            <WorkCard project={p} fx="soon" sizes="(max-width: 809px) 100vw, (max-width: 1199px) 50vw, 600px" />
           ))}
         </div>
         <a class="view-all" href="/project">

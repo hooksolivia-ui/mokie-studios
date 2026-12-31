@@ -36,13 +36,29 @@ export const hero = {
   statement: 'Building business value through the power of shared experience.',
 };
 
-export const about = {
-  headline: 'Remarkable businesses deserve remarkable experiences.',
-  paragraphs: [
-    'We design and produce live brand experiences that connect businesses with their clients, partners and guests, building trust, loyalty and referrals.',
-    'We turn the moments you share with your people into lasting relationships.',
-  ],
+// The short introduction to the studio on the home page.
+export const studio = {
+  label: 'Studio',
+  lines: ['Your business,', 'experienced differently.'],
+  text: 'Mokie Studios is an independent design and production studio dedicated to creating experiences that reflect your identity, advance your objectives and strengthen your relationships.',
+  more: 'See more',
 };
+
+// The three chapters of the Studio page.
+export const studioPage = [
+  { title: 'Why we exist', text: [
+    'Businesses invest enormously in developing their products, services and reputations. Yet much of how they communicate that value is confined to a screen.',
+    'Mokie was founded to explore what becomes possible when businesses engage their audiences in the physical world.',
+  ] },
+  { title: 'The psychology of experience', text: [
+    'What people encounter firsthand can influence what they remember, what they trust and how they make decisions.',
+    'We draw on principles of consumer psychology, behavioral research and spatial design to consider not only what an experience looks like, but what it has the potential to accomplish.',
+  ] },
+  { title: 'The way we work', text: [
+    'Mokie operates as a single point of responsibility across the project lifecycle. Creative direction, financial oversight, supplier coordination and production management are handled through one integrated approach.',
+    'Clients retain visibility into the development of their project without assuming the burden of managing its execution.',
+  ] },
+];
 
 // `image` is a file name from src/assets/images. `position` is optional.
 export const processIntro = 'A considered methodology guiding the entire project lifecycle.';

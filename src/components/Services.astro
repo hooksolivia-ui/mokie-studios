@@ -4,10 +4,10 @@
 import SectionHead from './SectionHead.astro';
 import { heading, architecture } from '../data/offerings.js';
 ---
-<section class="ak" id="services" data-above>
+<section class="ak" data-above>
   <SectionHead title={heading} />
   <i class="ak-probe" aria-hidden="true"></i>
-  <div class="ak-floor">
+  <div class="ak-floor" id="services">
     <canvas aria-hidden="true"></canvas>
     <div aria-live="polite">
       {architecture.map((s, i) => (
@@ -31,7 +31,7 @@ import { heading, architecture } from '../data/offerings.js';
 </script>
 <style>
   .ak { overflow-anchor: none; position: relative; width: 100vw; margin: 0 0 140px calc(50% - 50vw); padding: 96px max(40px, calc(50vw - 884px)) 0; background: #000; }
-  .ak h3 { font-weight: 600; font-size: clamp(48px, min(5.3vw, 11.2vh), 100px); letter-spacing: -0.022em; font-variant-ligatures: none; line-height: 0.92; margin-left: -0.05em; }
+  .ak h3 { font-weight: 600; font-size: clamp(32px, 2.7vw, 48px); letter-spacing: -0.025em; font-variant-ligatures: none; line-height: 1.04; margin-left: -0.03em; }
   .ak h3 span { display: block; }
   .ak-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 60px; margin-top: 32px; }
   .ak-row p { font-size: 20px; line-height: 1.32; letter-spacing: -0.02em; text-wrap: pretty; width: 430px; max-width: 100%; }
@@ -40,7 +40,7 @@ import { heading, architecture } from '../data/offerings.js';
   .ak canvas, .ak-list { display: none; }
   .ak-probe { position: absolute; visibility: hidden; pointer-events: none; top: 0; width: 0; height: 100vh; height: 100svh; } /* a steady measure of the screen */
   .ak:global(.live) { overflow: clip; }
-  .ak:global(.live) .ak-floor { position: relative; margin: 0 min(-40px, calc(884px - 50vw)); height: calc(100vh - 176px); height: calc(100svh - 176px); min-height: 480px; max-height: 1160px; }
+  .ak:global(.live) .ak-floor { position: relative; margin: 0 min(-40px, calc(884px - 50vw)); height: 100vh; height: 100svh; min-height: 560px; scroll-margin-top: 0; max-height: 1160px; }
   .ak:global(.live) canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   /* A soft shadow down the left, behind the words. */
   .ak:global(.live) .ak-floor::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0.8) 22%, transparent 56%); }
@@ -57,24 +57,25 @@ import { heading, architecture } from '../data/offerings.js';
   .ak:global(.live) .ak-list button:focus-visible { border-color: #f04a10; background: rgba(240, 74, 16, 0.24); }
   @media (hover: hover) { .ak:global(.live) .ak-list button:hover { border-color: #f04a10; background: rgba(240, 74, 16, 0.24); } }
   .ak:global(.live) .ak-list button:global(.on) { opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
+  /* As with Process, the heading passes by and then the offering has the whole screen. */
   .ak :global(.section-head-row) { justify-content: flex-end; }
   @media (min-width: 810px) {
-    .ak:global(.live) .ak-info { top: 44px; bottom: 124px; right: auto; width: 60vw; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
+    .ak:global(.live) .ak-info { top: 112px; bottom: 124px; right: auto; width: 60vw; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
     .ak:global(.live) .ak-row { display: contents; }
     .ak:global(.live) .ak-row p { width: min(30vw, 460px); min-width: 300px; }
   }
   @media (max-width: 809.98px) {
     .ak { padding: 8px 24px 0; margin-bottom: 90px; }
-    .ak h3 { font-size: min(8.4vw, 64px); line-height: 0.98; padding-top: 16px; white-space: nowrap; }
+    .ak h3 { font-size: min(5.8vw, 40px); line-height: 1.08; padding-top: 72px; white-space: nowrap; }
     .ak :global(.section-head h2) { font-size: min(8.9vw, 36px); }
-    .ak-row { flex-direction: column; gap: 10px; margin-top: 20px; }
+    .ak-row { flex-direction: column; gap: 16px; margin-top: 20px; }
     .ak-row p { font-size: min(4.1vw, 19px); line-height: 1.28; width: 100%; }
     .ak-row .ak-types { font-size: min(3.7vw, 17px); }
     .ak:global(.live) .ak-floor { margin: 0 -24px; min-height: 0; max-height: none; }
     .ak:global(.live) .ak-info { top: 0; bottom: auto; left: 24px; right: 24px; }
-    .ak:global(.live) .ak-row { margin-top: calc(var(--light) + 14px); }
-    .ak:global(.live) .ak-list { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 8px; left: 24px; right: 24px; bottom: 0; }
-    .ak:global(.live) .ak-list button { font-size: min(3.3vw, 15px); padding: 6px 4px; min-height: 46px; }
+    .ak:global(.live) .ak-row { margin-top: calc(var(--light) + 24px); }
+    .ak:global(.live) .ak-list { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 12px; left: 24px; right: 24px; bottom: 24px; }
+    .ak:global(.live) .ak-list button { font-size: min(3.3vw, 15px); padding: 6px 8px; min-height: 50px; }
     .ak:global(.live) .ak-list button:global(.on) { display: none; }
     .ak:global(.live) .ak-floor::after { display: none; }
   }

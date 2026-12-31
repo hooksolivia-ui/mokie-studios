@@ -1,6 +1,5 @@
 // Every animation on the site is set up here.
 import { animate, inView } from 'motion';
-import Lenis from 'lenis';
 import { glass } from './glass.js';
 import { opening } from './opening.js';
 import { setupProcess } from './process.js';
@@ -18,6 +17,7 @@ const HERO = [0.68, 0, 0.16, 0.97];
 const FX = {
   'hero-up': { y: 30, t: tween(HERO, 1, 0.35), load: true },
   rise: { y: 40, amount: 0.5, t: tween(RISE, 0.7) },
+  soon: { y: 0, t: tween([0.2, 0, 0.2, 1], 0.5) },
   'rise-small': { y: 20, t: tween(RISE, 0.8) },
   'rise-info': { y: 40, t: tween(RISE, 0.8) },
   'rise-far': { y: 160, t: tween(FAR, 1.4) },
@@ -39,14 +39,11 @@ const TEXT = {
 };
 
 let pageReady = Promise.resolve(); // resolves when the opening screen lets the page's words in
-const HERO_PARALLAX = 0.2; // the hero drifts up at this share of the scroll speed
-const SMOOTH_SCROLL_SECONDS = 1.6;
 
 // ---------- Helpers ----------
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let cleanups = [];
-let lenis;
 const onCleanup = (fn) => cleanups.push(fn);
 const listen = (target, type, fn, opts) => {
   target.addEventListener(type, fn, opts);
@@ -182,7 +179,6 @@ const pageTop = (el) => {
 };
 
 function setupScroll() {
-  const hero = document.querySelector('.hero');
   const items = [...document.querySelectorAll('[data-scroll]')].map((el) => ({
     el,
     zoom: el.dataset.scroll === 'zoom',
@@ -191,7 +187,6 @@ function setupScroll() {
   if (calm.matches) return () => {};
   return (dt) => {
     const y = scrollY;
-    if (hero) hero.style.transform = `translateY(${-y * HERO_PARALLAX}px)`;
     const limit = document.documentElement.scrollHeight - innerHeight;
     items.forEach(({ el, zoom, follow }) => {
       const top = pageTop(el);
@@ -242,7 +237,7 @@ function setupMenu() {
   const set = (open) => {
     if (open === !menu.hidden) return;
     toggle.setAttribute('aria-expanded', open);
-    open ? lenis?.stop() : lenis?.start();
+    document.documentElement.style.overflow = open ? 'hidden' : '';
     if (open) {
       menu.hidden = false;
       if (!calm.matches) {
@@ -277,6 +272,25 @@ function setupMenu() {
   });
 }
 
+// ---------- Header ----------
+
+// On Home and Studio the header steps aside as you read down and returns the moment you scroll back up, so it never sits on top of a heading.
+function setupHeader() {
+  const nav = document.querySelector('.nav');
+  if (!['home', 'studio'].includes(document.documentElement.dataset.page)) return;
+  let was = scrollY;
+  const look = () => {
+    const y = Math.max(0, scrollY), start = innerHeight * 0.3;
+    nav.classList.toggle('over', y > start);
+    if (y < start) nav.classList.remove('away');
+    else if (Math.abs(y - was) > 6) nav.classList.toggle('away', y > was);
+    if (Math.abs(y - was) > 6 || y < start) was = y;
+  };
+  listen(window, 'scroll', look, { passive: true });
+  listen(nav, 'focusin', () => nav.classList.remove('away'));
+  look();
+}
+
 // ---------- Preloader ----------
 
 function setupPreloader() {
@@ -294,10 +308,6 @@ function setupPreloader() {
 // ---------- Start, and restart after every page change ----------
 
 function start() {
-  if (!calm.matches) {
-    lenis = new Lenis({ duration: SMOOTH_SCROLL_SECONDS, orientation: 'vertical', infinite: false });
-    onCleanup(() => { lenis.destroy(); lenis = null; });
-  }
   setupPreloader();
   // A light rises from the floor of the hero when the pointer is near the bottom, and follows it.
   const glow = document.querySelector('.hero-glow');
@@ -307,9 +317,10 @@ function start() {
       if (e.pointerType === 'touch') return;
       const r = hero.getBoundingClientRect();
       glow.style.setProperty('--gx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
-      glow.classList.toggle('on', e.clientY - r.top > r.height * 0.72);
+      glow.classList.toggle('on', scrollY < 40 && e.clientY - r.top > r.height * 0.72);
     });
     listen(hero, 'pointerleave', () => glow.classList.remove('on'));
+    listen(window, 'scroll', () => scrollY >= 40 && glow.classList.remove('on'), { passive: true });
   }
   // The hero's words open out with the light on a first visit (see opening.js); otherwise they are simply there.
   pageReady.then(() => document.querySelector('.hero')?.classList.add('hero-ready'));
@@ -317,7 +328,8 @@ function start() {
   setupFx();
   setupHover();
   setupMenu();
-  listen(window, 'mokie:top', () => (lenis ? lenis.scrollTo(0, { immediate: true, force: true }) : window.scrollTo(0, 0))); // the contact page, once an inquiry is sent
+  setupHeader();
+  listen(window, 'mokie:top', () => window.scrollTo(0, 0)); // the contact page, once an inquiry is sent
   const canvas = document.querySelector('.hero-glass');
   if (canvas) onCleanup(glass(canvas));
 
@@ -331,8 +343,8 @@ function start() {
     e.stopPropagation();
     history.replaceState(history.state, '', a.hash);
     if (a.closest('.menu')) document.querySelector('.menu-bar').click(); // close the phone menu first
-    lenis ? lenis.start() : null;
-    lenis ? lenis.scrollTo(target) : target.scrollIntoView();
+    document.documentElement.style.overflow = '';
+    target.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
   }, true);
 
   setupProcess({ onCleanup, listen, calm: calm.matches });
@@ -342,7 +354,6 @@ function start() {
   let id = requestAnimationFrame(function loop(now) {
     const dt = (now - last) / 1000;
     last = now;
-    lenis?.raf(now);
     scroll(dt);
     id = requestAnimationFrame(loop);
   });
