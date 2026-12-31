@@ -1,0 +1,88 @@
+---
+// Option A. The four words change scale with the project: quiet at the start, filling the
+// page at Deliver, quiet again at the end. Each paragraph hangs from its word's full stop.
+import SectionHead from '../SectionHead.astro';
+import Img from '../Img.astro';
+import { getImage } from 'astro:assets';
+import crowd from '../../assets/images/red-movement.jpg';
+import { process } from '../../data/site.js';
+const fill = await getImage({ src: crowd, width: 1640, quality: 80 });
+---
+<section class="section" id="process">
+  <SectionHead title="Process" note="(How we work)" />
+  <ol class="pa" style={`--crowd:url(${fill.src})`}>
+    {process.map((p, i) => (
+      <li class={`pa-stage pa-${i + 1}`} data-process="reveal">
+        {i === 1 && <div class="pa-image"><Img file="blue-flower.webp" sizes="(max-width: 809px) 60vw, 30vw" /></div>}
+        <div class="pa-set">
+          <span class="pa-number" aria-hidden="true">{`0${i + 1}.`}</span>
+          <h3 class="pa-title"><span class="pa-word">{p.title.slice(0, -1)}<span class="pa-stop">.</span></span></h3>
+          <p class="pa-text">{p.text}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+<style>
+  .pa { list-style: none; margin: 0; padding: clamp(40px, 6vw, 110px) 0 0; display: flex; flex-direction: column; }
+  .pa-stage { position: relative; }
+  .pa-set { position: relative; width: max-content; max-width: 100%; }
+  .pa-title { font-weight: 600; letter-spacing: -0.06em; line-height: 0.98; overflow: clip; overflow-clip-margin: 0.02em; padding: 0 0.06em 0.16em 0; margin: 0 0 -0.16em -0.05em; }
+  .pa-word { display: block; white-space: nowrap; }
+  .pa-stop { color: #ff4a00; }
+  .pa-number { position: absolute; left: 2px; bottom: calc(100% + 14px); font-size: 16px; letter-spacing: -0.02em; }
+  .pa-text { font-size: 20px; line-height: 1.32; letter-spacing: -0.02em; width: 350px; }
+
+  .pa-1 .pa-title { font-size: 11vw; }
+  .pa-1 .pa-text { position: absolute; top: 100%; left: calc(100% - 1.9vw); margin-top: 28px; }
+  .pa-2 { display: flex; justify-content: flex-end; align-items: flex-end; margin-top: calc(24vw + 170px); }
+  .pa-image { position: absolute; left: 12%; bottom: 3.4vw; width: 25vw; height: 33vw; overflow: hidden; border-radius: 5px; }
+  .pa-2 .pa-title { font-size: 19vw; }
+  .pa-2 .pa-text { position: absolute; right: 0; bottom: calc(100% + 26px); }
+  .pa-2 .pa-number { left: 1vw; bottom: 100%; }
+  .pa-3 { margin-top: 17vw; }
+  .pa-3 .pa-set { width: 100%; }
+  .pa-3 .pa-title { font-size: min(30.2vw, 575px); line-height: 0.92; }
+  .pa-3 .pa-word { width: max-content; padding-right: 0.06em; background: var(--crowd) 50% calc(70% - var(--drift, 0) * 40%) / 135% auto; -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+  .pa-3 .pa-stop { color: #ff4a00; }
+  .pa-3 .pa-text { margin: 36px 0 0 auto; }
+  .pa-4 { margin: 14vw 0 0 24%; }
+  .pa-4 .pa-title { font-size: 11vw; }
+  .pa-4 .pa-text { position: absolute; top: 100%; left: calc(100% - 1.9vw); margin-top: 28px; }
+  .pa { padding-bottom: 230px; }
+
+  :global(.js) .pa-stage:not(.on) .pa-word { transform: translateY(112%); }
+  :global(.js) .pa-stage:not(.on) :is(.pa-text, .pa-number, .pa-image) { opacity: 0; }
+  :global(.js) .pa-stage:not(.on) .pa-image { clip-path: inset(100% 0 0 0); }
+  .pa-word { transition: transform 1.25s cubic-bezier(0.16, 1, 0.3, 1); }
+  .pa-text, .pa-number { transition: opacity 0.9s 0.45s; }
+  .pa-image { clip-path: inset(0); transition: clip-path 1.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s; }
+
+  @media (max-width: 1199.98px) {
+    .pa-text { font-size: 18px; width: 300px; }
+    .pa-1 .pa-text { left: 70%; }
+    .pa-2 { margin-top: calc(30vw + 190px); }
+    .pa-image { left: 0; bottom: 14vw; width: 30vw; height: 40vw; }
+    .pa-4 { margin-left: 8%; }
+  }
+  @media (max-width: 809.98px) {
+    .pa { padding: 56px 0 24px; }
+    .pa-text, .pa-1 .pa-text, .pa-4 .pa-text { position: static; width: 74%; margin: 20px 0 0 26%; font-size: 17px; }
+    .pa-1 .pa-title, .pa-4 .pa-title { font-size: 19vw; }
+    .pa-2 { display: block; margin-top: 120px; }
+    .pa-2 .pa-set { width: 100%; }
+    .pa-image { position: static; width: 58%; height: 74vw; margin-bottom: -9vw; }
+    .pa-2 .pa-title { width: max-content; margin-left: auto; font-size: 27vw; position: relative; }
+    .pa-2 .pa-text { position: static; margin: 20px 0 0; width: 80%; }
+    .pa-2 .pa-number { left: auto; right: 0; bottom: calc(100% + 0px); }
+    .pa-3 { margin-top: 128px; }
+    .pa-3 .pa-title { font-size: 28.6vw; }
+    .pa-3 .pa-text { width: 74%; margin: 22px 0 0 26%; }
+    .pa-4 { margin: 120px 0 0; }
+    .pa-4 .pa-title { width: max-content; margin-left: auto; }
+    .pa-4 .pa-set { width: 100%; }
+    .pa-4 .pa-text { margin-left: 0; width: 84%; }
+    .pa-4 .pa-number { left: 24%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pa-word, .pa-text, .pa-number, .pa-image { transition: none; } }
+</style>

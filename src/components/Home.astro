@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import Preloader from './Preloader.astro';
+import SectionHead from './SectionHead.astro';
+import Divider from './Divider.astro';
+import LineButton from './LineButton.astro';
+import WorkCard from './WorkCard.astro';
+import ContactBanner from './ContactBanner.astro';
+import Img from './Img.astro';
+import { hero, about, services, servicesNote } from '../data/site.js';
+import { projects } from '../data/projects.js';
+import ProcessCurrent from './process/ProcessCurrent.astro';
+// `process` swaps in another design of the Process section (used by the preview pages).
+const { process: Process = ProcessCurrent, preview = false } = Astro.props;
+---
+<Base page="home" noindex={preview}>
+  {!preview && <Preloader />}
+
+  <section class="hero" id="hero">
+    <canvas class="hero-glass" data-src="/images/hero-glass.jpg" aria-hidden="true"></canvas>
+    <div class="hero-shade"></div>
+    <h1 class="sr-only">Mokie Studios</h1>
+    <div class="hero-content">
+      <div class="hero-top">
+        <div class="hero-lines">
+          {hero.lines.map((l) => <p>{l}</p>)}
+        </div>
+        <div class="hero-statement">
+          <p>{hero.headline}</p>
+          <p>{hero.statement}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="home">
+    <section class="section">
+      <SectionHead title="About" note="(Who we are)" />
+      <div class="home-about" data-fx="rise-far">
+        <p class="h1 home-about-title indent" data-text="words">{about.headline}</p>
+        <div class="home-about-row">
+          <div class="home-about-image">
+            <div class="home-about-photo" data-scroll="zoom">
+              <Img file="about-portrait.jpg" alt="Portrait half in shadow" position="center top" sizes="(max-width: 1199px) 100vw, 612px" />
+            </div>
+          </div>
+          <div class="home-about-text">
+            <div class="home-about-paragraphs body-l soft">
+              <p>{about.paragraphs[0]}</p>
+              <p class="home-about-second">{about.paragraphs[1]}</p>
+            </div>
+            <LineButton href="/about" label="Read more" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="services">
+      <SectionHead title="Services" note="(Live Brand Experiences)" />
+      <div class="services">
+        {services.map((s) => (
+          <>
+            <div class="service" data-fx="rise">
+              <h3 class="h3">{s.title}</h3>
+              <p class="body-s soft">{s.text}</p>
+            </div>
+            <Divider />
+          </>
+        ))}
+        <p class="body-s soft">{servicesNote}</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <SectionHead title="Concepts" note="(A look at what’s possible)" />
+      <div class="works">
+        <div class="works-grid">
+          {projects.slice(0, 3).map((p) => (
+            <WorkCard project={p} fx="rise" sizes="(max-width: 809px) 100vw, (max-width: 1199px) 50vw, 600px" />
+          ))}
+        </div>
+        <a class="view-all" href="/project">
+          <span>View all</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 4-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z" /></svg>
+        </a>
+      </div>
+    </section>
+
+    <Process />
+
+    <ContactBanner />
+  </div>
+  <slot />
+</Base>

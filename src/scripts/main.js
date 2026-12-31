@@ -3,6 +3,7 @@ import { animate, inView } from 'motion';
 import Lenis from 'lenis';
 import { glass } from './glass.js';
 import { opening } from './opening.js';
+import { setupProcess } from './process.js';
 
 // ---------- Settings ----------
 
@@ -15,7 +16,6 @@ const HERO = [0.68, 0, 0.16, 0.97];
 // data-fx="name": fades (and slides from `y`) into place.
 // `amount` is how much of the item must be on screen first; `load: true` plays on page load.
 const FX = {
-  'hero-down': { y: -30, t: tween(HERO, 1, 0.15), load: true },
   'hero-up': { y: 30, t: tween(HERO, 1, 0.35), load: true },
   rise: { y: 40, amount: 0.5, t: tween(RISE, 0.7) },
   'rise-small': { y: 20, t: tween(RISE, 0.8) },
@@ -324,6 +324,8 @@ function start() {
     onCleanup(() => { lenis.destroy(); lenis = null; });
   }
   setupPreloader();
+  // The hero's words do not animate: they are simply there when the light opens up.
+  pageReady.then(() => document.querySelector('.hero')?.classList.add('hero-ready'));
   setupText();
   setupFx();
   setupHover();
@@ -344,6 +346,8 @@ function start() {
     lenis ? lenis.start() : null;
     lenis ? lenis.scrollTo(target) : target.scrollIntoView();
   }, true);
+
+  setupProcess({ onCleanup, listen, calm: calm.matches });
 
   const scroll = setupScroll();
   let last = performance.now();

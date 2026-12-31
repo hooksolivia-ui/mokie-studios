@@ -1,0 +1,56 @@
+---
+// Option B. One room, seen four ways through the studio's glass: a searching light (Define),
+// a line drawing (Design), the real thing (Deliver), and a reading of its light (Debrief).
+import SectionHead from '../SectionHead.astro';
+import { getImage } from 'astro:assets';
+import room from '../../assets/images/anti-booth-1.jpg';
+import { process } from '../../data/site.js';
+const img = await getImage({ src: room, width: 1640, quality: 82 });
+---
+<section class="section pb-section" id="process">
+  <SectionHead title="Process" note="(How we work)" />
+  <div class="pb" data-process="room">
+    <div class="pb-screen">
+      <canvas class="pb-canvas" data-src={img.src} aria-hidden="true"></canvas>
+      <ol class="pb-stages">
+        {process.map((p, i) => (
+          <li class={`pb-stage pb-${i + 1}`}>
+            <span class="pb-number" aria-hidden="true">{`0${i + 1}.`}</span>
+            <h3 class="pb-title">{p.title}</h3>
+            <p class="pb-text">{p.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+<style>
+  .pb-stages { list-style: none; margin: 0; padding: 0; }
+  .pb-number { display: block; font-size: 16px; letter-spacing: -0.02em; margin-bottom: 14px; }
+  .pb-title { font-weight: 600; font-size: clamp(64px, 11vw, 210px); letter-spacing: -0.06em; line-height: 0.86; margin-left: -0.05em; }
+  .pb-text { font-size: 20px; line-height: 1.32; letter-spacing: -0.02em; width: 390px; max-width: 100%; margin-top: 32px; }
+  .pb-canvas { display: none; }
+  .pb-stage + .pb-stage { margin-top: 96px; }
+
+  :global(.pb.live) { height: 520vh; width: 100vw; margin-left: calc(50% - 50vw); }
+  :global(.pb.live) .pb-screen { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #000; }
+  :global(.pb.live) .pb-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  :global(.pb.live) .pb-stage { position: absolute; margin: 0; opacity: var(--on, 0); transform: translateY(calc((1 - var(--on, 0)) * 14px)); }
+  :global(.pb.live) :is(.pb-1, .pb-3) { left: max(40px, calc(50vw - 884px)); bottom: 72px; }
+  :global(.pb.live) .pb-2 { right: max(40px, calc(50vw - 884px)); bottom: 72px; }
+  :global(.pb.live) .pb-4 { left: max(40px, calc(50vw - 884px)); top: 112px; }
+  :global(.pb.live) .pb-4 .pb-text { position: absolute; left: calc(100% + 40px); bottom: 0; margin: 0; }
+  @media (max-width: 1199.98px) {
+    :global(.pb.live) .pb-4 .pb-text { position: static; margin-top: 28px; }
+    .pb-title { font-size: 15vw; }
+    .pb-text { font-size: 18px; }
+  }
+  @media (max-width: 809.98px) {
+    :global(.pb.live) { height: 460vh; }
+    .pb-title { font-size: 23vw; }
+    .pb-text { font-size: 17px; margin-top: 22px; }
+    :global(.pb.live) :is(.pb-1, .pb-2, .pb-3, .pb-4) { left: 24px; right: 24px; }
+    :global(.pb.live) :is(.pb-1, .pb-2, .pb-3) { bottom: 92px; }
+    :global(.pb.live) .pb-4 { top: 96px; }
+  }
+</style>

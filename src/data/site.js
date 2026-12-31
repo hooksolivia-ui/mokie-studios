@@ -29,10 +29,11 @@ export const footerNav = [
   { label: 'Contact', href: '/contact' },
 ];
 
+// The homepage shows these in capitals. That is set in the styling, not typed here.
 export const hero = {
-  lines: ['EXPERIENTIAL MARKETING', 'ACTIVATIONS, EVENTS & GIFTING'],
-  statement:
-    'PUT YOUR BRAND IN THE ROOM. WE DESIGN LIVE EXPERIENCES PEOPLE REMEMBER YOU BY.',
+  lines: ['Live brand experiences,', 'from concept to execution.'],
+  headline: 'The competitive advantage of connection.',
+  statement: 'Building business value through the power of shared experience.',
 };
 
 export const about = {
@@ -71,10 +72,20 @@ export const servicesNote =
 
 // `image` is a file name from src/assets/images. `position` is optional.
 export const process = [
-  { title: 'Brief', image: 'process-01-brief.webp', text: 'We get clear on your objective, audience, budget and date.' },
-  { title: 'Concept', image: 'blue-silhouette.webp', position: '31.6% 26.1%', text: 'We translate the objective into a creative idea and the story behind it.' },
-  { title: 'Design', image: 'blue-flower.webp', text: 'Layout, materials, graphics and the guest journey, with renders and a budget to approve.' },
-  { title: 'Production', image: 'process-04-production.webp', text: 'We source the vendors and confirm the schedule, safety, staffing and costs.' },
-  { title: 'The experience', image: 'room-of-lights.jpg', text: 'We run load-in, live delivery and strike, with one production lead throughout.' },
-  { title: 'Recap', image: 'evening-event.jpg', text: 'We review the metrics we agreed on, what we learned and what we recommend next.' },
+  {
+    title: 'Define.', image: 'process-01-brief.webp',
+    text: "Discovery into your brand's identity, market position and business objectives establishes a purposeful strategic direction for the experience.",
+  },
+  {
+    title: 'Design.', image: 'blue-flower.webp',
+    text: 'The approved brief informs creative development, bringing your experience to life through visual renderings, detailed designs and a comprehensive production plan and budget.',
+  },
+  {
+    title: 'Deliver.', image: 'room-of-lights.jpg',
+    text: 'Your experience comes to life through full-service production, thoughtful craftsmanship and meticulous attention to detail.',
+  },
+  {
+    title: 'Debrief.', image: 'evening-event.jpg',
+    text: 'A comprehensive post-experience report evaluates performance against your original business objectives, highlighting key metrics, commercial outcomes and measurable ROI.',
+  },
 ];

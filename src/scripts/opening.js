@@ -14,7 +14,6 @@ const open = (x) => (x < 0.5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2);
 const ACROSS = [[1.2, 'off'], [2.1, 22], [2.95, 77], [3.72, 'miss'], [4.0, 'miss'], [4.42, 50.6], [4.75, 50]];
 const DOWN = [[1.2, 74], [2.35, 32], [3.2, 62], [3.86, 45], [4.1, 45.6], [4.5, 50]];
 const OPENS = 5.05; // when the light starts to spread over the whole page
-const TEXT = 5.7; // when the words on the page come in
 const ENDS = 6.4;
 
 // A smooth curve through the points that never swings past them.
@@ -118,7 +117,7 @@ export function opening(el, { calm, ready }) {
     last = now;
     if (innerWidth !== wide) measure();
     draw(t);
-    if (t >= TEXT) show();
+    if (t >= OPENS) show();
     if (t >= ENDS) { stop(); el.remove(); return; }
     id = requestAnimationFrame(frame);
   });

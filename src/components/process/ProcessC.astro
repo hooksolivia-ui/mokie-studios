@@ -1,0 +1,49 @@
+---
+// Option C. All four stages begin with the same two letters. "De" holds still while
+// each ending arrives and completes it. The movement is the browser's own scrolling.
+import SectionHead from '../SectionHead.astro';
+import { process } from '../../data/site.js';
+---
+<section class="section pc" id="process" data-process="endings">
+  <div class="pc-head"><SectionHead title="Process" note="(How we work)" /></div>
+  <div class="pc-list">
+    <div class="pc-de" aria-hidden="true">De</div>
+    <ol>
+      {process.map((p, i) => (
+        <li class="pc-row">
+          <div class="pc-line">
+            <h3><span class="sr-only">{p.title}</span><span class="pc-ending" aria-hidden="true"><span class="pc-space">De</span>{p.title.slice(2)}</span></h3>
+            <div class="pc-text"><span aria-hidden="true">{`0${i + 1}.`}</span><p>{p.text}</p></div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<style>
+  .pc { --size: min(17vw, 330px); --top: calc(50vh - var(--size) * 0.5); position: relative; width: 100vw; margin: 0 0 200px calc(50% - 50vw); padding: 88px max(40px, calc(50vw - 884px)) 0; background: #ecebe8; color: #0e0e0e; }
+  .pc-head :global(.soft) { color: rgba(14, 14, 14, 0.7); }
+  .pc-head :global(.divider) { background: rgba(14, 14, 14, 0.35); }
+  .pc-list { position: relative; padding: 14vh 0 12vh; }
+  .pc-list ol { list-style: none; margin: 0; padding: 0; }
+  .pc-de, .pc-ending { font-size: var(--size); font-weight: 600; letter-spacing: -0.06em; line-height: 1; height: 1em; white-space: nowrap; margin-left: -0.05em; }
+  .pc-de { position: sticky; top: var(--top); margin-bottom: -1em; z-index: 1; width: max-content; pointer-events: none; }
+  .pc-ending { display: block; opacity: var(--word, 1); }
+  .pc-space { visibility: hidden; }
+  .pc-row { height: 95vh; }
+  .pc-row:last-child { height: 60vh; }
+  .pc-line { position: sticky; top: var(--top); height: var(--size); display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; }
+  .pc-text { width: 360px; flex: none; font-size: 20px; line-height: 1.32; letter-spacing: -0.02em; padding-bottom: calc(var(--size) * 0.2); opacity: var(--on, 1); }
+  .pc-text span { display: block; font-size: 16px; margin-bottom: 14px; }
+  @media (max-width: 1199.98px) {
+    .pc { --size: 25vw; --top: 24vh; margin-bottom: 120px; }
+    .pc-line { height: auto; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 24px; }
+    .pc-text { width: 420px; padding: 0; margin-left: 27vw; font-size: 18px; }
+    .pc-row { height: 78vh; }
+    .pc-row:last-child { height: 62vh; }
+  }
+  @media (max-width: 809.98px) {
+    .pc { --size: 27.5vw; --top: 28vh; padding: 64px 24px 0; }
+    .pc-text { width: auto; margin-left: 0; padding-right: 8%; font-size: 17px; }
+  }
+</style>

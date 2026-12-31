@@ -76,6 +76,8 @@ main { position: relative; display: flex; flex-direction: column; align-items: c
 @media (prefers-reduced-motion: reduce) { .nav-contact::before { transition: none; } }
 .nav-links { grid-column: 2; grid-row: 1; justify-self: start; }
 .nav-toggle { display: none; }
+.nav { transition: filter 0.3s; }
+.nav-on-light .nav { filter: invert(1); }
 @media (hover: hover) {
   .nav-contact:hover::before { inset: 6px 13px; }
   .nav-links a:hover, .nav-toggle:hover, .menu a:not(.nav-logo):hover, .menu-close:hover { color: var(--soft); }
@@ -135,6 +137,9 @@ main { position: relative; display: flex; flex-direction: column; align-items: c
 .hero-shade { position: absolute; left: 0; bottom: 0; width: 100%; height: 491px; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000 100%); }
 .hero-content { position: relative; width: 100%; padding-bottom: 28px; max-width: var(--max); display: flex; flex-direction: column; gap: 40px; font-weight: 700; font-size: 22px; letter-spacing: -0.04em; line-height: 1; }
 .hero-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
+.hero-top { text-transform: uppercase; text-wrap: balance; }
+.js .hero:not(.hero-ready) .hero-top { visibility: hidden; }
+.hero-statement { display: flex; flex-direction: column; gap: 14px; }
 .hero-lines { margin-bottom: clamp(130px, 26vh, 300px); }
 .hero-statement { width: 25%; min-width: 312px; margin-bottom: clamp(48px, 9.8vh, 110px); }
 .lettering-svg { display: block; width: 100%; height: auto; aspect-ratio: 5.64; }
