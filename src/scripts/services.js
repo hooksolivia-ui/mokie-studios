@@ -5,7 +5,7 @@ import { mount } from './mount.js';
 // One offering at a time, filling the screen. The light closes on this one and opens on the next, as it does when the site opens.
 export const above = () => mount('[data-above]', (el, { listen, calm }) => {
   const stage = el.querySelector('.ak-floor'), canvas = el.querySelector('canvas');
-  const parts = [...el.querySelectorAll('.ak-one')], names = parts.map((x) => x.querySelector('h3')), infos = parts.map((x) => x.querySelector('.ak-info'));
+  const parts = [...el.querySelectorAll('.ak-one')], names = parts.map((x) => x.querySelector('h3')), rows = parts.map((x) => x.querySelector('.ak-row')), probe = el.querySelector('.ak-probe');
   const list = el.querySelector('.ak-list'), picks = [...list.children], N = parts.length, round = (n) => ((n % N) + N) % N;
   let on = 0, to = 0, iris = 1, id = 0, last = 0, spot = null;
   el.classList.add('live');
@@ -15,12 +15,14 @@ export const above = () => mount('[data-above]', (el, { listen, calm }) => {
     spot.keep = innerWidth < 810 ? null : { right: Math.max(...lines.map((x) => x.right)) - box.left + 24, bottom: Math.max(...lines.map((x) => x.bottom)) - box.top + 16 };
   };
   const measure = () => {
-    const tall = innerWidth < 810, w = stage.clientWidth, L = Math.min(w * 0.74, 480), top = L + list.offsetHeight + 36; // on a phone: the light, the other names, then the words
-    stage.style.height = tall ? top + Math.max(...infos.map((x) => x.offsetHeight)) + 'px' : '';
+    const tall = innerWidth < 810, w = stage.clientWidth;
+    // On a phone: the name, its light, the words, then the other names. The light takes whatever the screen has left, so all of it shows at once.
+    const name = names[0].offsetHeight, words = Math.max(...rows.map((x) => x.offsetHeight)), rest = name + words + list.offsetHeight + 32;
+    const L = Math.max(170, Math.min(w * 0.86, 460, probe.offsetHeight - 150 - rest));
+    stage.style.height = tall ? rest + L + 'px' : '';
     stage.style.setProperty('--light', L + 'px');
-    stage.style.setProperty('--words', top + 'px');
     const h = stage.clientHeight;
-    spot = tall ? { x: w / 2, y: L / 2, rx: w * 0.72, ry: L * 0.54, k: Math.min(w / 900, L / 700), dim: 0 }
+    spot = tall ? { x: w / 2, y: name + 6 + L / 2, rx: Math.min(w * 0.72, L * 1.3), ry: L * 0.52, k: Math.min(w / 760, L / 640), dim: 0 }
       : { x: w * 0.7, y: h * 0.44, rx: Math.min(w * 0.4, h * 0.92), ry: h * 0.49, k: Math.min((w * 0.62) / 1000, h / 850), dim: 0 };
     keep();
   };
