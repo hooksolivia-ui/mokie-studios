@@ -139,9 +139,9 @@ main { position: relative; display: flex; flex-direction: column; align-items: c
 .hero-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
 .hero-top { text-transform: uppercase; text-wrap: balance; }
 .js .hero:not(.hero-ready) .hero-top { visibility: hidden; }
-.hero-statement { display: flex; flex-direction: column; gap: 14px; }
+.hero-statement { display: flex; flex-direction: column; gap: 5px; }
 .hero-lines { margin-bottom: clamp(130px, 26vh, 300px); }
-.hero-statement { width: 25%; min-width: 312px; margin-bottom: clamp(48px, 9.8vh, 110px); }
+.hero-statement { width: 25%; min-width: 312px; margin-bottom: calc(clamp(48px, 9.8vh, 110px) + 9px); }
 .lettering-svg { display: block; width: 100%; height: auto; aspect-ratio: 5.64; }
 @media (max-width: 1199.98px) {
   .hero { min-height: 90vh; }
@@ -152,7 +152,7 @@ main { position: relative; display: flex; flex-direction: column; align-items: c
   .hero-content { gap: 12px; font-size: 18px; }
   .hero-top { flex-direction: column; align-items: flex-start; gap: 56px; }
   .hero-lines { width: 100%; margin: 0; font-size: 18px; text-align: right; }
-  .hero-statement { width: 270px; min-width: 0; margin-bottom: 48px; }
+  .hero-statement { width: 270px; min-width: 0; margin-bottom: 57px; }
 }
 
 /* ---------- Home: content ---------- */
