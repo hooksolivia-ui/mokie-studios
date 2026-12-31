@@ -32,11 +32,11 @@ import { heading, architecture } from '../../data/architecture.js';
   above();
 </script>
 <style>
-  .ae { --ink: #f4efe8; --e: max(40px, calc(50vw - 884px)); width: 100vw; margin: 0 0 200px calc(50% - 50vw); background: #000; color: var(--ink); }
+  .ae { --ink: #15110e; --e: max(40px, calc(50vw - 884px)); width: 100vw; margin: 0 0 200px calc(50% - 50vw); background: #a99b8a; color: var(--ink); }
   .ae h2 { font-size: clamp(64px, 9.3vw, 176px); padding: 112px var(--e) 0; margin-left: -0.05em; }
   .ae h3 { font-size: clamp(40px, 4.9vw, 92px); line-height: 0.92; margin-bottom: 24px; margin-left: -0.04em; }
   .ae .ar-text { font-size: clamp(18px, 1.46vw, 26px); line-height: 1.24; letter-spacing: -0.028em; }
-  .ae :global(.ar-types) { color: rgba(244, 239, 232, 0.66); margin-top: 18px; }
+  .ae :global(.ar-types) { color: rgba(21, 17, 14, 0.82); margin-top: 18px; }
   .ae canvas, .ae-index { display: none; }
   .ae-item { padding: 64px var(--e); max-width: 900px; }
   .ae-stage:global(.live) { height: 520vh; }
@@ -47,7 +47,7 @@ import { heading, architecture } from '../../data/architecture.js';
   .ae-stage:global(.live) h3 { position: absolute; left: var(--e); top: 112px; }
   .ae-stage:global(.live) .ae-copy { position: absolute; left: var(--e); bottom: 112px; width: 25.5vw; max-width: 460px; min-width: 300px; }
   .ae-stage:global(.live) .ae-index { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: 24px; position: absolute; left: var(--e); right: var(--e); bottom: 0; }
-  .ae-index button { position: relative; cursor: pointer; text-align: left; font-size: 14px; letter-spacing: -0.015em; line-height: 1.2; text-wrap: balance; padding: 13px 0 26px; border-top: 1px solid rgba(244, 239, 232, 0.32); color: rgba(244, 239, 232, 0.66); }
+  .ae-index button { position: relative; cursor: pointer; text-align: left; font-size: 14px; letter-spacing: -0.015em; line-height: 1.2; text-wrap: balance; padding: 13px 0 26px; border-top: 1px solid rgba(21, 17, 14, 0.4); color: rgba(21, 17, 14, 0.82); }
   .ae-index button::before { content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 3px; background: var(--ink); transform: scaleX(0); transform-origin: 0 0; transition: transform 0.5s cubic-bezier(0.6, 0, 0.1, 1); }
   .ae-index button:global(.on) { color: var(--ink); }
   .ae-index button:global(.on)::before { transform: none; }

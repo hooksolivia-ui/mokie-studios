@@ -34,12 +34,14 @@ export const building = () => mount('[data-building]', (el, { listen, calm }) =>
 // E: five arrangements of one crowd. Scrolling moves through them; the names below jump to them.
 export const above = () => mount('[data-above]', (el, { listen, calm }) => {
   const items = [...el.querySelectorAll('.ae-item')], names = [...el.querySelectorAll('.ae-index button')];
+  const section = el.closest('section'), root = document.documentElement;
   el.classList.add('live');
   const crowd = crowdAbove(el.querySelector('canvas'), { listen, calm });
   let at = -1, id = 0;
   const look = () => {
     id = 0;
-    const box = el.getBoundingClientRect();
+    const box = el.getBoundingClientRect(), all = section.getBoundingClientRect();
+    root.classList.toggle('nav-on-light', all.top < 36 && all.bottom > 36);
     const n = Math.max(0, Math.min(4, Math.floor((-box.top / (box.height - innerHeight)) * 5)));
     crowd.move(40 - box.top / 55); // people walk because you scroll
     if (n === at) return;
@@ -65,5 +67,5 @@ export const above = () => mount('[data-above]', (el, { listen, calm }) => {
     const box = el.getBoundingClientRect();
     window.scrollTo({ top: scrollY + box.top + ((i + 0.4) / 5) * (box.height - innerHeight), behavior: 'instant' });
   }));
-  return () => { cancelAnimationFrame(id); crowd.stop(); };
+  return () => { cancelAnimationFrame(id); crowd.stop(); root.classList.remove('nav-on-light'); };
 });

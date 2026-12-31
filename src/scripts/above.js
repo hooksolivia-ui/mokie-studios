@@ -1,4 +1,4 @@
-// Option E: a crowd photographed from straight above at night, under one low warm light. Each person is a few pixels of
+// Option E: a crowd photographed from straight above in the early evening, under one low warm light. Each person is a few pixels of
 // shoulder and hair; the long shadow is what tells you someone is there, walking, waiting, talking.
 // Space is about 1000 x 760, centred on 0,0.
 const TAU = Math.PI * 2;
@@ -11,8 +11,8 @@ const jit = (i, k, n) => (rnd(i, k) - 0.5) * 2 * n;
 const face = (x, y, tx, ty) => Math.atan2(ty - y, tx - x);
 const wrap = (v, n) => ((v % n) + n) % n;
 const away = (i) => { const a = rnd(i, 9) * TAU; return { x: Math.cos(a) * 1150, y: Math.sin(a) * 900, a, gone: true }; };
-const RED = '#8f1c08', INK = '#120d0b', WOOD = '#1a100b', STAGE = '#3a2d25', CARPET = '#6a5a4c', WALL = '#33271f', LAMP = '#e0b48a', BRASS = 'rgba(222, 178, 128, 0.5)';
-const SHADE = '#241e1b', RIM = 'rgba(255, 214, 172, 0.62)';
+const RED = '#8f1c08', INK = '#120d0b', WOOD = '#1a100b', STAGE = '#4b3a2f', CARPET = '#c3b4a1', WALL = '#4a392d', LAMP = '#e0b48a', BRASS = 'rgba(222, 178, 128, 0.5)';
+const SHADE = '#574c45', RIM = 'rgba(255, 214, 172, 0.62)';
 
 // Walkers are spaced along their lane rather than scattered, so they do not bunch up.
 const stroll = (i, y, way, speed = 22) => (t) => ({ x: wrap(i * 0.618034 % 1 * 2400 + t * way * (speed + rnd(i, 4) * 7), 2400) - 1200, y, a: way > 0 ? 0 : Math.PI });
@@ -56,7 +56,7 @@ const FORMS = [
   }, set(d) {
     [[-300, -205], [0, -205], [300, -205], [-300, 205], [0, 205], [300, 205]].forEach(([x, y], n) => {
       const s = y < 0 ? 1 : -1, hot = n === 1;
-      d.flat(x - 118, y - 92, 236, 184, hot ? '#6d1a0b' : CARPET);
+      d.flat(x - 118, y - 92, 236, 184, hot ? '#a32a10' : CARPET);
       d.box(x - 118, s > 0 ? y - 96 : y + 92, 236, 4, 62, hot ? RED : WALL); d.box(n % 2 ? x - 122 : x + 118, s > 0 ? y - 96 : y - 26, 4, 122, 62, hot ? RED : WALL);
       d.box(x - 42, y - s * 2 - 7, 84, 14, 22, hot ? LAMP : INK);
     });
@@ -139,7 +139,7 @@ export function crowdAbove(canvas, { listen, calm }) {
   const shadow = (p, sit) => {
     const L = (sit ? 34 : 78) * p.tall, turn = p.a - SUN;
     s.save(); s.translate(p.x, p.y); s.rotate(SUN);
-    const f = s.createLinearGradient(0, 0, L, 0); f.addColorStop(0, '#1d1815'); f.addColorStop(1, '#4d443e'); s.fillStyle = f;
+    const f = s.createLinearGradient(0, 0, L, 0); f.addColorStop(0, '#473e38'); f.addColorStop(1, '#7d7168'); s.fillStyle = f;
     if (sit) { s.beginPath(); s.ellipse(L * 0.38, 0, L * 0.5, 7.2, 0, 0, TAU); s.fill(); s.beginPath(); s.ellipse(L * 0.98, 0, 5.4, 4.2, 0, 0, TAU); s.fill(); }
     else figure(s, L, 0.62 + 0.38 * Math.abs(Math.cos(turn)), Math.sin(p.step) * p.go * Math.abs(Math.sin(turn)) + 0.12 * (1 - p.go), p.skirt);
     s.restore();
@@ -167,9 +167,9 @@ export function crowdAbove(canvas, { listen, calm }) {
     const k = (small ? Math.min(w / 760, (h * 0.5) / 700) : Math.min((w * 0.68) / 960, (h * 0.94) / 770)) * zoom, ox = small ? w / 2 : w * 0.655, oy = small ? h * 0.27 : h * 0.49, q = sheet.width / w;
     view = { k, ox, oy };
     const world = () => { c.setTransform(d * k, 0, 0, d * k, d * ox, d * oy); };
-    c.setTransform(d, 0, 0, d, 0, 0); c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
-    const RX = small ? w * 0.74 : w * 0.43, RY = small ? h * 0.34 : h * 0.6, lamp = c.createRadialGradient(-0.06, -0.08, 0, 0, 0, 1);
-    [[0, '#a0876f'], [0.3, '#87705c'], [0.55, '#584739'], [0.78, '#271e18'], [0.92, '#0c0907'], [1, '#000']].forEach(([a, v]) => lamp.addColorStop(a, v));
+    c.setTransform(d, 0, 0, d, 0, 0); c.globalAlpha = 1; c.fillStyle = '#a99b8a'; c.fillRect(0, 0, w, h);
+    const RX = small ? w * 0.9 : w * 0.5, RY = small ? h * 0.4 : h * 0.75, lamp = c.createRadialGradient(-0.06, -0.08, 0, 0, 0, 1);
+    [[0, '#cdbfad'], [0.4, '#c2b3a1'], [0.75, '#b2a492'], [1, '#a99b8a']].forEach(([a, v]) => lamp.addColorStop(a, v));
     c.save(); c.translate(ox, oy); c.scale(RX, RY); c.fillStyle = lamp; c.fillRect(-1, -1, 2, 2); c.restore(); c.fillStyle = grain; c.fillRect(0, 0, w, h);
     s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-over'; s.globalAlpha = 1; s.fillStyle = '#fff'; s.fillRect(0, 0, sheet.width, sheet.height);
     s.setTransform(q * k, 0, 0, q * k, q * ox, q * oy); s.globalCompositeOperation = 'darken'; // overlapping shadows never get darker
