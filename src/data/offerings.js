@@ -1,4 +1,4 @@
-// The approved Service Architecture copy, shared by every design under review.
+// The services section on the home page: its heading and the five offerings.
 // `lines` only says where a title may break when it is set on two lines.
 export const heading = 'How We Collaborate';
 export const architecture = [

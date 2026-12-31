@@ -1,8 +1,8 @@
 ---
-// Option L, One Light. One offering at a time: the heading on the right, the words spread down the left, and its scene
+// One Light. One offering at a time: the heading on the right, the words spread down the left, and its scene
 // glowing beside them. Next, a click in the light, or any name along the foot closes the light and opens it on another.
-import SectionHead from '../SectionHead.astro';
-import { heading, architecture } from '../../data/architecture.js';
+import SectionHead from './SectionHead.astro';
+import { heading, architecture } from '../data/offerings.js';
 ---
 <section class="ak" id="services" data-above>
   <SectionHead title={heading} />
@@ -26,7 +26,7 @@ import { heading, architecture } from '../../data/architecture.js';
   </div>
 </section>
 <script>
-  import { above } from '../../scripts/architecture.js';
+  import { above } from '../scripts/services.js';
   above();
 </script>
 <style>

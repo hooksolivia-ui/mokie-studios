@@ -160,6 +160,8 @@ main { position: relative; display: flex; flex-direction: column; align-items: c
 
 /* ---------- Home: content ---------- */
 .home { position: relative; z-index: 2; width: 100%; max-width: var(--max); padding: 88px 40px 64px; background: var(--black); }
+/* On screens wider than the page, the margins stay black instead of letting the hero show down the sides. */
+.home { box-shadow: 0 0 0 100vw var(--black); clip-path: inset(0 -100vw); }
 .section { display: flex; flex-direction: column; gap: 48px; padding-bottom: 200px; }
 .section-head { display: flex; flex-direction: column; gap: 16px; overflow: hidden; }
 .section-head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
@@ -186,12 +188,6 @@ main { position: relative; display: flex; flex-direction: column; align-items: c
   .home-about-paragraphs p { flex: none; }
   .home-about-second { padding-bottom: 40px; }
 }
-
-.services { display: flex; flex-direction: column; gap: 24px; overflow: clip; }
-.service { display: flex; gap: 32px; padding: 28px 0; align-items: flex-start; }
-.service > * { flex: 1 0 0; min-width: 0; }
-.service h3 { padding-bottom: 8px; }
-@media (max-width: 809.98px) { .service { gap: 0; } }
 
 .process { display: flex; flex-direction: column; gap: 48px; }
 .process-card { display: flex; flex-direction: column; gap: 24px; }
