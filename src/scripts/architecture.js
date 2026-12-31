@@ -17,27 +17,17 @@ function mount(selector, fn) {
   document.addEventListener('astro:before-swap', () => end?.());
 }
 
-// C: point, tap or tab to choose a service. Pausing briefly stops it flickering as the pointer crosses the list.
-export const directory = () => mount('[data-directory]', (el, { listen }) => {
-  const rows = [...el.querySelectorAll('li')], buttons = rows.map((r) => r.querySelector('button'));
-  const wide = matchMedia('(min-width: 1000px)');
-  let wait = 0;
-  const open = (n) => rows.forEach((r, i) => { r.classList.toggle('on', i === n); buttons[i].setAttribute('aria-expanded', i === n); });
-  buttons.forEach((b, i) => {
-    listen(b, 'pointerenter', (e) => { if (wide.matches && e.pointerType === 'mouse') { clearTimeout(wait); wait = setTimeout(open, 90, i); } });
-    listen(b, 'pointerleave', () => clearTimeout(wait));
-    listen(b, 'click', () => open(!wide.matches && rows[i].classList.contains('on') ? -1 : i));
-    listen(b, 'focus', () => { if (wide.matches && b.matches(':focus-visible')) open(i); });
-  });
-  return () => clearTimeout(wait);
-});
-
 // D: each storey's lights come on as you reach it, and stay on.
-export const building = () => mount('[data-building]', (el, { calm }) => {
+export const building = () => mount('[data-building]', (el, { listen, calm }) => {
   if (calm) return;
   el.classList.add('dark');
   const io = new IntersectionObserver((seen) => seen.forEach((s) => { if (s.isIntersecting) { s.target.classList.add('lit'); io.unobserve(s.target); } }), { rootMargin: '0px 0px -32% 0px' });
   el.querySelectorAll('.ad-storey').forEach((s) => io.observe(s));
+  // Rest the mouse on a floor and the others turn down around it.
+  el.querySelectorAll('.ad-storey').forEach((s) => {
+    listen(s, 'pointerenter', (e) => { if (e.pointerType === 'mouse') { el.classList.add('visiting'); s.classList.add('here'); } });
+    listen(s, 'pointerleave', () => { el.classList.remove('visiting'); s.classList.remove('here'); });
+  });
   return () => io.disconnect();
 });
 
@@ -60,6 +50,15 @@ export const above = () => mount('[data-above]', (el, { listen, calm }) => {
     names.forEach((b, i) => { b.classList.toggle('on', i === n); i === n ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); });
     crowd.go(n);
   };
+  const screen = el.querySelector('.ae-screen');
+  let was = null;
+  listen(screen, 'pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const box = screen.getBoundingClientRect();
+    crowd.point(e.clientX - box.left, e.clientY - box.top, was ? Math.hypot(e.clientX - was.x, e.clientY - was.y) : 0);
+    was = { x: e.clientX, y: e.clientY };
+  });
+  listen(screen, 'pointerleave', () => { was = null; crowd.leave(); });
   const ask = () => { id ||= requestAnimationFrame(look); };
   listen(window, 'scroll', ask, { passive: true });
   listen(window, 'resize', ask);

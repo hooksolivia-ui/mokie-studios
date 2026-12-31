@@ -1,17 +1,14 @@
 ---
 // Unlisted pages for reviewing the Service Architecture designs on the real home page. Delete once one is chosen.
 import Home from '../../components/Home.astro';
-import A from '../../components/architecture/OptionA.astro';
-import B from '../../components/architecture/OptionB.astro';
-import C from '../../components/architecture/OptionC.astro';
 import D from '../../components/architecture/OptionD.astro';
 import E from '../../components/architecture/OptionE.astro';
-export const getStaticPaths = () => ['a', 'b', 'c', 'd', 'e'].map((option) => ({ params: { option } }));
+export const getStaticPaths = () => ['d', 'e'].map((option) => ({ params: { option } }));
 const { option } = Astro.params;
 ---
-<Home services={{ a: A, b: B, c: C, d: D, e: E }[option]} preview>
+<Home services={{ d: D, e: E }[option]} preview>
   <nav class="switcher" aria-label="Design options">
-    {['a', 'b', 'c', 'd', 'e'].map((o) => (
+    {['d', 'e'].map((o) => (
       <a href={`/preview/service-architecture-${o}/#services`} data-astro-reload aria-current={o === option ? 'page' : undefined} aria-label={`Option ${o.toUpperCase()}`}>{o.toUpperCase()}</a>
     ))}
   </nav>

@@ -5,6 +5,7 @@ const TAU = Math.PI * 2;
 const SUN = 0.62; // the direction every shadow falls, in radians
 const SX = Math.cos(SUN), SY = Math.sin(SUN);
 const COUNT = 118;
+const WAY = 175; // how much room the pointer is given
 const rnd = (i, k = 1) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 const jit = (i, k, n) => (rnd(i, k) - 0.5) * 2 * n;
 const face = (x, y, tx, ty) => Math.atan2(ty - y, tx - x);
@@ -97,7 +98,7 @@ function figure(g, L, w, s, skirt) {
 export function crowdAbove(canvas, { listen, calm }) {
   const c = canvas.getContext('2d'), sheet = document.createElement('canvas'), s = sheet.getContext('2d');
   const people = Array.from({ length: COUNT }, (_, i) => ({ ...away(i), vx: 0, vy: 0, go: 0, step: rnd(i, 8) * 9, pace: 0.8 + rnd(i, 6) * 0.4, tall: 0.92 + rnd(i, 12) * 0.16, coat: COATS[Math.floor(rnd(i, 10) * COATS.length)], hair: HAIR[Math.floor(rnd(i, 11) * HAIR.length)], skirt: rnd(i, 15) > 0.66 }));
-  let form = 0, before = null, since = 0, id = 0, last = 0, t = 40, want = 40, seen = false, fresh = true, zoom = 1, grain = null;
+  let form = 0, before = null, since = 0, id = 0, last = 0, t = 40, want = 40, base = 40, extra = 0, mouse = null, view = null, seen = false, fresh = true, zoom = 1, grain = null;
 
   const floor = () => { // a little texture, so the ground is ground
     const g = document.createElement('canvas'); g.width = g.height = 220; const k = g.getContext('2d'), d = k.createImageData(220, 220);
@@ -153,6 +154,7 @@ export function crowdAbove(canvas, { listen, calm }) {
     const F = FORMS[form], small = w < 810, tilt = F.tilt || 0;
     zoom += ((F.zoom || 1) - zoom) * (calm || fresh ? 1 : Math.min(1, dt * 1.6));
     const k = (small ? Math.min(w / 760, (h * 0.5) / 700) : Math.min((w * 0.68) / 960, (h * 0.94) / 770)) * zoom, ox = small ? w / 2 : w * 0.655, oy = small ? h * 0.27 : h * 0.49, q = sheet.width / w;
+    view = { k, ox, oy };
     const world = () => { c.setTransform(d * k, 0, 0, d * k, d * ox, d * oy); };
     c.setTransform(d, 0, 0, d, 0, 0); c.globalAlpha = 1; c.fillStyle = '#d9d6cf'; c.fillRect(0, 0, w, h); c.fillStyle = grain; c.fillRect(0, 0, w, h);
     s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-over'; s.globalAlpha = 1; s.fillStyle = '#fff'; s.fillRect(0, 0, sheet.width, sheet.height);
@@ -162,6 +164,10 @@ export function crowdAbove(canvas, { listen, calm }) {
     const goals = people.map((p, i) => {
       const o = F.place(i), to = o.walk ? { ...o, ...o.walk(calm ? 40 : t) } : { ...o };
       if (!to.gone) { const { x, y } = to; to.x = x * cs - y * sn; to.y = x * sn + y * cs; to.a += tilt; }
+      if (mouse && !to.gone && !to.sit) { // people make way for the pointer, and close up again behind it
+        const mx = to.x - mouse.x, my = to.y - mouse.y, m = Math.hypot(mx, my) || 1;
+        if (m < WAY) { const out = WAY * (0.62 + (0.38 * m) / WAY); to.x = mouse.x + (mx / m) * out; to.y = mouse.y + (my / m) * out; }
+      }
       const dx = to.x - p.x, dy = to.y - p.y, far = Math.hypot(dx, dy);
       if (calm || fresh || (to.gone && p.gone) || (since > 4 && far > 330)) { p.x = to.x; p.y = to.y; p.a = to.a; p.vx = p.vy = 0; p.go = o.walk ? 1 : 0; }
       else {
@@ -188,5 +194,12 @@ export function crowdAbove(canvas, { listen, calm }) {
   const ask = () => { id ||= requestAnimationFrame(frame); };
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) ask(); }); io.observe(canvas);
   listen(window, 'resize', ask);
-  return { go(n) { before = fresh ? null : FORMS[form]; form = n; since = 0; ask(); }, move(v) { want = v; if (!calm) ask(); }, stop() { io.disconnect(); cancelAnimationFrame(id); } };
+  return { go(n) { before = fresh ? null : FORMS[form]; form = n; since = 0; ask(); }, move(v) { base = v; want = base + extra; if (!calm) ask(); },
+    // Moving the mouse sets everyone walking; holding it still lets them settle.
+    point(x, y, travelled) {
+      if (calm || !view) return;
+      extra += Math.max(0, Math.min(travelled / 90, t + 1.6 - want)); want = base + extra;
+      mouse = { x: (x - view.ox) / view.k - 26, y: (y - view.oy) / view.k - 18 }; ask(); // a little up-sun, so shadows leave the gap clear
+    },
+    leave() { mouse = null; if (!calm) ask(); }, stop() { io.disconnect(); cancelAnimationFrame(id); } };
 }

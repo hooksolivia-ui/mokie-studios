@@ -5,7 +5,7 @@ export const architecture = [
   {
     title: 'Experiential Marketing & Brand Activations', lines: ['Experiential Marketing', '& Brand Activations'],
     text: 'Capture attention, encourage discovery and give consumers new ways to engage with your brand.',
-    types: 'Pop-ups, retail takeovers, immersive installations, product sampling, experiential campaigns and branded environments.',
+    types: 'Pop-ups, retail takeovers, immersive installations, experiential campaigns and branded environments.',
   },
   {
     title: 'Client Entertainment & Hospitality', lines: ['Client Entertainment', '& Hospitality'],
