@@ -137,11 +137,54 @@ void main(){
   gl_FragColor = vec4(col, 1.);
 }`;
 
+// With a mouse the page moves in steps, so the scene glides after it instead of jumping. A finger already moves smoothly.
+function glider(calm, again) {
+  const glide = !calm && matchMedia('(pointer: fine)').matches;
+  let top = null, last = 0;
+  return {
+    rest() { top = null; last = 0; },
+    follow(to) {
+      const now = performance.now(), dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+      top = top === null || !glide ? to : top + (to - top) * (1 - Math.exp(-dt * 5.5));
+      if (Math.abs(to - top) < 0.5) { top = to; last = 0; } else { last = now; again(); }
+      return top;
+    },
+  };
+}
+
+// The same four scenes as finished pictures, for when the browser has the graphics chip switched off or loses it. One wipes across the last as you scroll.
+function pictureRoom(el, { listen, calm }) {
+  const canvas = el.querySelector('canvas'), stages = [...el.querySelectorAll('.pb-stage')], sets = JSON.parse(canvas.dataset.stills);
+  canvas.style.visibility = 'hidden';
+  el.classList.add('live');
+  const pictures = stages.map((_, i) => { const x = new Image(); x.alt = ''; x.className = 'pb-still'; x.style.zIndex = 0; if (i) x.style.visibility = 'hidden'; canvas.before(x); return x; });
+  pictures.forEach((x) => canvas.before(x));
+  let near = false;
+  const choose = () => near && pictures.forEach((x, i) => { const src = sets[innerWidth < innerHeight ? 'tall' : 'wide'][i]; if (x.getAttribute('src') !== src) x.src = src; });
+  const draw = () => {
+    const box = el.getBoundingClientRect(), h = canvas.clientHeight;
+    if (box.top > innerHeight || box.bottom < 0) return scene.rest();
+    const along = clamp(-scene.follow(box.top) / (box.height - h)) * 4, step = Math.min(3, Math.floor(along)), stage = step + (step === 3 || calm ? 0 : clamp((along - step - 0.52) / 0.48));
+    stages.forEach((s, i) => s.style.setProperty('--on', (1 - smooth((Math.abs(stage - i) - 0.08) / 0.34)).toFixed(3)));
+    el.style.setProperty('--edge', clamp(box.top / (h * 0.35)).toFixed(3));
+    pictures.forEach((x, i) => {
+      const p = i ? clamp(stage - i + 1) : 1, at = p * 125;
+      x.style.visibility = p > 0 && stage < i + 1 ? '' : 'hidden';
+      x.style.maskImage = x.style.webkitMaskImage = p < 1 ? `linear-gradient(90deg, #000 ${at - 25}%, transparent ${at}%)` : '';
+    });
+  };
+  const loop = onScroll(listen, draw), scene = glider(calm, () => loop.ask());
+  listen(window, 'resize', choose);
+  const watch = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near = true; choose(); watch.disconnect(); } }, { rootMargin: '150% 0px' });
+  watch.observe(el);
+  return () => { loop.stop(); watch.disconnect(); };
+}
+
 function lightRoom(el, { listen, calm }) {
   const canvas = el.querySelector('canvas');
   const stages = [...el.querySelectorAll('.pb-stage')];
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
-  if (!gl) return () => {}; // the words stay as a simple list
+  if (!gl) return pictureRoom(el, { listen, calm });
   const prog = gl.createProgram();
   for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) {
     const s = gl.createShader(type);
@@ -161,14 +204,12 @@ function lightRoom(el, { listen, calm }) {
   el.classList.add('live');
 
   let ready = false;
-  // With a mouse the page moves in steps, so the scene glides after it instead of jumping. A finger already moves smoothly.
-  const glide = !calm && matchMedia('(pointer: fine)').matches;
-  let top = null, last = 0;
+  let pictures = null, over = false;
   const draw = () => {
-    const box = el.getBoundingClientRect(), now = performance.now(), dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
-    if (box.top > innerHeight || box.bottom < 0) { top = null; last = 0; return; }
-    top = top === null || !glide ? box.top : top + (box.top - top) * (1 - Math.exp(-dt * 5.5));
-    if (Math.abs(box.top - top) < 0.5) { top = box.top; last = 0; } else { last = now; loop.ask(); }
+    if (pictures) return;
+    const box = el.getBoundingClientRect();
+    if (box.top > innerHeight || box.bottom < 0) return scene.rest();
+    const top = scene.follow(box.top);
     const w = canvas.clientWidth, h = canvas.clientHeight;
     const along = clamp(-top / (box.height - h)) * 4;
     const step = Math.min(3, Math.floor(along));
@@ -198,7 +239,8 @@ function lightRoom(el, { listen, calm }) {
     gl.uniform1f(u.flood, smooth((stage - 1.62) / 0.5) * (1 - 0.6 * smooth(stage - 2)));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
-  const loop = onScroll(listen, draw);
+  const loop = onScroll(listen, draw), scene = glider(calm, () => loop.ask());
+  canvas.addEventListener('webglcontextlost', () => { if (!over && !pictures) pictures = pictureRoom(el, { listen, calm }); });
   // Two pictures of the same piece: the drawing (Design) and the real thing (every other stage).
   const load = (picture, slot) => {
     gl.activeTexture(gl.TEXTURE0 + slot);
@@ -221,5 +263,5 @@ function lightRoom(el, { listen, calm }) {
   // The picture is only fetched when the section is close.
   const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { image.src = canvas.dataset.src; plan.src = canvas.dataset.plan; near.disconnect(); } }, { rootMargin: '150% 0px' });
   near.observe(el);
-  return () => { loop.stop(); near.disconnect(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
+  return () => { over = true; pictures?.(); loop.stop(); near.disconnect(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
 }
