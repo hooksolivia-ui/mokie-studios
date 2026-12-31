@@ -139,20 +139,25 @@ main { position: relative; display: flex; flex-direction: column; align-items: c
 .hero-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
 .hero-top { text-transform: uppercase; text-wrap: balance; }
 .js .hero:not(.hero-ready) .hero-top { visibility: hidden; }
-.hero-statement { display: flex; flex-direction: column; gap: 5px; }
-.hero-lines { margin-bottom: clamp(130px, 26vh, 300px); }
-.hero-statement { flex: none; width: 17.1em; margin-bottom: calc(clamp(48px, 9.8vh, 110px) + 9px + 1em); }
+/* Tall and narrow screens both keep the words clear of the bottom edge. */
+.hero-headline { font-size: clamp(48px, 5.3vw, 100px); line-height: 0.94; letter-spacing: -0.055em; max-width: 9.6em; margin-bottom: clamp(150px, 31vh, 380px); }
+.hero-statement { flex: none; width: 17.1em; display: flex; flex-direction: column; align-items: flex-start; gap: 30px; margin-bottom: clamp(80px, 16vh, 200px); }
+/* The main button: solid, with the same stage marks as Contact. They close in on hover. */
+.cta { position: relative; display: inline-block; margin-left: 9px; padding: 17px 24px 16px; background: #fff; color: #0e0e0e; font-size: 18px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; text-transform: none; white-space: nowrap; }
+.cta::before { content: ''; position: absolute; inset: -9px; pointer-events: none; transition: inset 0.35s cubic-bezier(0.16, 1, 0.3, 1); --m: linear-gradient(#fff, #fff); background: var(--m) 0 0 / 12px 1.5px, var(--m) 0 0 / 1.5px 12px, var(--m) 100% 0 / 12px 1.5px, var(--m) 100% 0 / 1.5px 12px, var(--m) 0 100% / 12px 1.5px, var(--m) 0 100% / 1.5px 12px, var(--m) 100% 100% / 12px 1.5px, var(--m) 100% 100% / 1.5px 12px; background-repeat: no-repeat; }
+.cta:hover::before { inset: -4px; }
+.cta:focus-visible { outline: 2px solid #fff; outline-offset: 12px; }
 .lettering-svg { display: block; width: 100%; height: auto; aspect-ratio: 5.64; }
 @media (max-width: 1199.98px) {
   .hero { min-height: 90vh; }
-  .hero-lines { font-size: 24px; }
+  .hero-headline { font-size: clamp(38px, 4.7vw, 62px); }
 }
 @media (max-width: 809.98px) {
   .hero { height: 90vh; padding: 0 16px 10px; }
   .hero-content { gap: 12px; font-size: 18px; }
-  .hero-top { flex-direction: column; align-items: flex-start; gap: 56px; }
-  .hero-lines { width: 100%; margin: 0; font-size: 18px; text-align: right; }
-  .hero-statement { width: 17.1em; max-width: 100%; margin-bottom: calc(57px + 1em); font-size: min(18px, 4.7vw); }
+  .hero-top { flex-direction: column; align-items: flex-start; gap: 44px; }
+  .hero-headline { font-size: min(12.2vw, 72px); margin: 0; }
+  .hero-statement { max-width: 100%; margin-bottom: clamp(30px, 7vh, 70px); font-size: min(18px, 4.7vw); gap: 28px; }
 }
 
 /* ---------- Home: content ---------- */

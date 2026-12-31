@@ -1,18 +1,21 @@
 ---
-// Option D. The same crowd seen from above. For each service the people get up and
-// arrange themselves into what that service looks like.
+// Option D. The same crowd, photographed from above. For each service the people get up
+// and walk into what that service looks like.
 import SectionHead from '../SectionHead.astro';
 import ServiceText from './ServiceText.astro';
 import { services, servicesNote } from '../../data/site.js';
 ---
-<section class="section" id="services">
+<section class="section sd-paper" id="services">
   <SectionHead title="Services" note="(Live Brand Experiences)" />
   <div class="sd" data-services="crowd">
     <div class="svc-screen">
       <canvas class="svc-canvas" aria-hidden="true"></canvas>
       <ul class="svc-list sd-list">
         {services.map((s) => (
-          <li class="sd-item"><h3><button type="button" class="svc-btn">{s.title}</button></h3><div class="sd-more"><div><ServiceText text={s.text} /></div></div></li>
+          <li class="sd-item">
+            <h3><button type="button" class="svc-btn sd-btn"><span>{s.title}</span><i aria-hidden="true"></i></button></h3>
+            <div class="sd-more"><div><ServiceText text={s.text} /></div></div>
+          </li>
         ))}
       </ul>
     </div>
@@ -20,25 +23,43 @@ import { services, servicesNote } from '../../data/site.js';
   <p class="svc-note">{servicesNote}</p>
 </section>
 <style is:global>
-  .sd h3 { font-size: clamp(28px, 2.7vw, 50px); font-weight: 600; letter-spacing: -0.05em; line-height: 1.1; }
-  .sd .svc-canvas { -webkit-mask: linear-gradient(90deg, transparent 33%, #000 45%); mask: linear-gradient(90deg, transparent 33%, #000 45%); }
-  .sd-item + .sd-item { margin-top: 16px; }
-  .sd-more { padding-top: 12px; max-width: 430px; }
+  .sd-paper { width: 100vw; margin: 0 0 200px calc(50% - 50vw); padding: 88px max(40px, calc(50vw - 884px)) 64px; gap: 0; background: #e9e6df; color: #151311; }
+  .sd-paper .soft { color: rgba(21, 19, 17, 0.72); }
+  .sd-paper .divider { background: rgba(21, 19, 17, 0.35); }
+  .sd-paper .svc-note { color: rgba(21, 19, 17, 0.75); }
+  .sd-paper .st p + p { color: rgba(21, 19, 17, 0.75); }
+  .sd-paper .st .st-budget { color: #b83200; }
+  .sd h3 { font-size: clamp(25px, 2.15vw, 40px); font-weight: 600; letter-spacing: -0.045em; line-height: 1.1; }
+  .sd-item { border-top: 1px solid rgba(21, 19, 17, 0.3); }
+  .sd-item:last-child { border-bottom: 1px solid rgba(21, 19, 17, 0.3); }
+  .sd-btn.svc-btn { display: flex; justify-content: space-between; align-items: center; gap: 20px; width: 100%; box-sizing: border-box; padding: 17px 0; }
+  .sd-btn.svc-btn:focus-visible { outline-color: #151311; }
+  .sd-btn span { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  .sd-btn i { position: relative; flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #151311; transition: background 0.3s, color 0.3s; }
+  .sd-btn i::before, .sd-btn i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 2px; margin: -1px 0 0 -7px; background: currentColor; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  .sd-btn i::after { transform: rotate(90deg); }
+  .sd .on .sd-btn i { background: #151311; color: #e9e6df; }
+  .sd .on .sd-btn i::after { transform: rotate(0); }
+  @media (hover: hover) { .sd-item:not(.on) .sd-btn:hover span { transform: translateX(12px); } .sd-item:not(.on) .sd-btn:hover i { background: #e8420c; border-color: #e8420c; color: #fff; } }
+  .sd-more { padding-bottom: 20px; max-width: 420px; }
+  .sd:not(.svc-live) .sd-btn i { display: none; }
   .sd.svc-live { height: 480vh; }
-  .sd.svc-live .sd-list { position: absolute; left: var(--e); top: 50%; transform: translateY(-46%); width: 33vw; }
-  .sd.svc-live h3 { color: rgba(255, 255, 255, 0.45); transition: color 0.4s; }
-  .sd.svc-live .on h3, .sd.svc-live h3:hover { color: #fff; }
+  .sd.svc-live .svc-canvas { -webkit-mask: linear-gradient(90deg, transparent 35%, #000 41%); mask: linear-gradient(90deg, transparent 35%, #000 41%); }
+  .sd.svc-live .sd-list { position: absolute; left: var(--e); top: 50%; transform: translateY(-46%); width: 31vw; }
   .sd.svc-live .sd-more { display: grid; grid-template-rows: 0fr; opacity: 0; padding: 0; transition: grid-template-rows 0.7s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s; }
   .sd.svc-live .sd-more > div { overflow: hidden; }
-  .sd.svc-live .sd-more .st { padding: 14px 0 12px; }
+  .sd.svc-live .sd-more .st { padding: 0 0 22px; }
   .sd.svc-live .on .sd-more { grid-template-rows: 1fr; opacity: 1; }
   @media (max-width: 809.98px) {
+    .sd-paper { padding: 64px 24px 56px; margin-bottom: 120px; }
     .sd.svc-live { height: 440vh; }
-    .sd.svc-live .sd-list { width: auto; right: 24px; top: auto; bottom: 66px; transform: none; }
-    .sd h3 { font-size: 24px; }
-    .sd .svc-canvas { -webkit-mask: linear-gradient(#000 48%, transparent 56%); mask: linear-gradient(#000 48%, transparent 56%); }
-    .sd-item + .sd-item { margin-top: 7px; }
-    .sd.svc-live .sd-more .st { padding: 8px 0 6px; font-size: 15px; gap: 6px; }
+    .sd.svc-live .svc-canvas { -webkit-mask: linear-gradient(#000 47%, transparent 53%); mask: linear-gradient(#000 47%, transparent 53%); }
+    .sd.svc-live .sd-list { width: auto; right: 24px; top: auto; bottom: 60px; transform: none; }
+    .sd h3 { font-size: 21px; }
+    .sd-btn.svc-btn { padding: 8px 0; }
+    .sd-btn i { width: 28px; height: 28px; }
+    .sd-btn i::before, .sd-btn i::after { width: 10px; margin-left: -5px; }
+    .sd.svc-live .sd-more .st { padding: 0 0 12px; font-size: 15px; gap: 5px; }
   }
-  @media (prefers-reduced-motion: reduce) { .sd.svc-live :is(h3, .sd-more) { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .sd-paper * { transition: none !important; } }
 </style>

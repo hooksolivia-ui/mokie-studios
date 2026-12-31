@@ -147,11 +147,13 @@ function staged(show, itemSel, jumpSel = itemSel + ' button') {
     const probe = document.createElement('canvas').getContext(show === model ? 'webgl' : '2d');
     if (!probe) return () => {};
     const items = [...el.querySelectorAll(itemSel)], jumps = [...el.querySelectorAll(jumpSel)];
+    const paper = el.closest('.sd-paper');
     el.classList.add('svc-live');
     let change = () => {}, at = -1;
     const end = show(el, { ...tools, pick: (fn) => { change = fn; } });
     const s = onScroll(tools.listen, () => {
       const box = el.getBoundingClientRect();
+      if (paper) { const b = paper.getBoundingClientRect(); document.documentElement.classList.toggle('nav-on-light', b.top < 36 && b.bottom > 36); }
       const n = Math.min(4, Math.floor(clamp(-box.top / (box.height - innerHeight)) * 5));
       if (n === at) return;
       at = n;
@@ -163,7 +165,7 @@ function staged(show, itemSel, jumpSel = itemSel + ' button') {
       const box = el.getBoundingClientRect();
       window.scrollTo({ top: scrollY + box.top + ((i + 0.4) / 5) * (box.height - innerHeight), behavior: 'instant' });
     }));
-    return () => { s.stop(); end(); };
+    return () => { s.stop(); end(); document.documentElement.classList.remove('nav-on-light'); };
   };
 }
 

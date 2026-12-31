@@ -31,9 +31,9 @@ export const footerNav = [
 
 // The homepage shows these in capitals. That is set in the styling, not typed here.
 export const hero = {
-  lines: ['Live brand experiences,', 'from concept to execution.'],
   headline: 'The competitive advantage of connection.',
   statement: 'Building business value through the power of shared experience.',
+  action: 'Bring your brand to life', // goes to the contact page
 };
 
 export const about = {
