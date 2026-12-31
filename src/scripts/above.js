@@ -1,4 +1,4 @@
-// Option E: a crowd photographed from straight above in low sun. Each person is a few pixels of
+// Option E: a crowd photographed from straight above at night, under one low warm light. Each person is a few pixels of
 // shoulder and hair; the long shadow is what tells you someone is there, walking, waiting, talking.
 // Space is about 1000 x 760, centred on 0,0.
 const TAU = Math.PI * 2;
@@ -11,7 +11,8 @@ const jit = (i, k, n) => (rnd(i, k) - 0.5) * 2 * n;
 const face = (x, y, tx, ty) => Math.atan2(ty - y, tx - x);
 const wrap = (v, n) => ((v % n) + n) % n;
 const away = (i) => { const a = rnd(i, 9) * TAU; return { x: Math.cos(a) * 1150, y: Math.sin(a) * 900, a, gone: true }; };
-const RED = '#d8330a', INK = '#1d1b19', WHITE = '#f1efea', PALE = '#cbc7bf';
+const RED = '#8f1c08', INK = '#120d0b', WOOD = '#1a100b', STAGE = '#3a2d25', CARPET = '#6a5a4c', WALL = '#33271f', LAMP = '#e0b48a', BRASS = 'rgba(222, 178, 128, 0.5)';
+const SHADE = '#241e1b', RIM = 'rgba(255, 214, 172, 0.62)';
 
 // Walkers are spaced along their lane rather than scattered, so they do not bunch up.
 const stroll = (i, y, way, speed = 22) => (t) => ({ x: wrap(i * 0.618034 % 1 * 2400 + t * way * (speed + rnd(i, 4) * 7), 2400) - 1200, y, a: way > 0 ? 0 : Math.PI });
@@ -25,7 +26,7 @@ const FORMS = [
       return { walk: way > 0 ? walk : (t) => { const p = walk(t); return { ...p, fade: Math.max(0, Math.min(1, (p.x + 240) / 110)) }; } }; } // clear of the title
     if (i < 84) { const n = i - 74, a = n * 1.33 + 0.2; return { walk: (t) => { const r = 520 - wrap(rnd(i) * 220 + t * 17, 220); const x = Math.cos(a) * r, y = Math.sin(a) * r * 0.8; return { x, y, a: a + Math.PI, fade: y < -170 ? Math.max(0, Math.min(1, (x + 240) / 110)) : 1 }; } }; }
     return away(i);
-  }, set(d) { d.disc(0, 0, 134, RED); } },
+  }, set(d) { d.disc(0, 0, 134); } },
   // One table. Everyone has a place.
   { zoom: 1.12, tilt: -0.13, place(i) {
     if (i < 32) { const s = i % 2 ? 1 : -1; return { x: -345 + Math.floor(i / 2) * 46 + jit(i, 1, 3), y: s * 47, a: -s * Math.PI / 2 + (Math.floor(i / 4) % 3 ? jit(i, 3, 0.25) : (i % 4 < 2 ? 0.6 : -0.6) * -s), sit: true }; }
@@ -33,8 +34,9 @@ const FORMS = [
     if (i < 43) { const n = i - 36, g = n < 3 ? 0 : 1, a = n * 2.1, cx = g ? 290 : 150, cy = g ? 205 : -215, x = cx + Math.cos(a) * 19, y = cy + Math.sin(a) * 19; return { x, y, a: face(x, y, cx, cy) }; }
     return away(i);
   }, set(d) {
-    d.box(-372, -29, 744, 58, 15, WHITE); d.flat(-372, -6, 744, 12, RED, 15);
-    for (let n = 0; n < 16; n++) for (const s of [-1, 1]) d.ring(-345 + n * 46, s * 18, 7, PALE, 15);
+    d.box(-372, -29, 744, 58, 15, WOOD);
+    for (let n = 0; n < 16; n++) for (const s of [-1, 1]) d.ring(-345 + n * 46, s * 18, 7, BRASS, 15);
+    for (let n = 0; n < 21; n++) d.candle(-350 + n * 35 + jit(n, 20, 7), jit(n, 21, 5), 24);
   } },
   // The second before the cloth comes off.
   { tilt: 0.05, place(i) {
@@ -42,7 +44,7 @@ const FORMS = [
     let n = i - 1, row = 0; while (n >= 9 + row * 2) { n -= 9 + row * 2; row++; }
     const count = 9 + row * 2, r = 178 + row * 46, a = Math.PI / 2 + (n - (count - 1) / 2) * (32 / r) * (1 + 0.0 * row) + Math.sign(n - (count - 1) / 2) * (13 / r);
     const x = Math.cos(a) * r + jit(i, 1, 4), y = -205 + Math.sin(a) * r + jit(i, 2, 4); if (row > 7) return away(i); return { x, y, a: face(x, y, 0, -205) };
-  }, set(d) { d.plinth(-205, -290, 410, 150, 9, WHITE); d.box(-42, -250, 84, 84, 74, RED); } },
+  }, set(d) { d.plinth(-205, -290, 410, 150, 9, STAGE); d.box(-42, -250, 84, 84, 74, RED); } },
   // A hall in plan: aisles, stands, conversations.
   { zoom: 0.95, tilt: -0.05, place(i) {
     const S = [[-300, -205], [0, -205], [300, -205], [-300, 205], [0, 205], [300, 205]];
@@ -54,9 +56,9 @@ const FORMS = [
   }, set(d) {
     [[-300, -205], [0, -205], [300, -205], [-300, 205], [0, 205], [300, 205]].forEach(([x, y], n) => {
       const s = y < 0 ? 1 : -1, hot = n === 1;
-      d.flat(x - 118, y - 92, 236, 184, hot ? RED : '#e4e1da');
-      d.box(x - 118, s > 0 ? y - 96 : y + 92, 236, 4, 62, hot ? RED : WHITE); d.box(n % 2 ? x - 122 : x + 118, s > 0 ? y - 96 : y - 26, 4, 122, 62, hot ? RED : WHITE);
-      d.box(x - 42, y - s * 2 - 7, 84, 14, 22, hot ? WHITE : INK);
+      d.flat(x - 118, y - 92, 236, 184, hot ? '#6d1a0b' : CARPET);
+      d.box(x - 118, s > 0 ? y - 96 : y + 92, 236, 4, 62, hot ? RED : WALL); d.box(n % 2 ? x - 122 : x + 118, s > 0 ? y - 96 : y - 26, 4, 122, 62, hot ? RED : WALL);
+      d.box(x - 42, y - s * 2 - 7, 84, 14, 22, hot ? LAMP : INK);
     });
   } },
   // It leaves in everyone's hands.
@@ -67,7 +69,7 @@ const FORMS = [
   }, set(d) { for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) d.box(-32 + c * 22, -32 + r * 22, 20, 20, [16, 34, 16, 34, 52, 34, 16, 34, 16][r * 3 + c], RED); } },
 ];
 
-const COATS = [INK, '#2a2927', INK, '#3d3b38', '#e9e6df', '#8d8880', '#2c3036', INK, '#b5aea3', '#57534d'];
+const COATS = [INK, '#1d1815', INK, '#2c2420', '#b9a48d', '#5e5046', '#1c2024', INK, '#8a7462', '#3a2f28'];
 const HAIR = ['#141210', '#231a15', '#141210', '#3a2a20', '#141210', '#8a857d'];
 
 // A figure lying along +x, feet at 0, head at 1. `w` narrows it when turned side-on; `s` is the stride.
@@ -112,25 +114,32 @@ export function crowdAbove(canvas, { listen, calm }) {
     const rect = (x, y, w, h) => [at(x, y), at(x + w, y), at(x + w, y + h), at(x, y + h)];
     return {
       flat(x, y, w, h, color, H = 0) { if (pass === (H ? 'top' : 'floor')) poly(c, rect(x, y, w, h).map((p) => lift(p, H)), color); },
-      disc(x, y, r, color) { if (pass === 'floor') { const p = at(x, y); c.fillStyle = color; c.beginPath(); c.arc(...p, r, 0, TAU); c.fill(); } },
+      disc(x, y, r) { if (pass === 'floor') { const p = at(x, y), g = c.createRadialGradient(...p, 0, ...p, r); g.addColorStop(0, '#cf3a10'); g.addColorStop(0.55, '#a8260a'); g.addColorStop(1, '#7a1606'); c.fillStyle = g; c.beginPath(); c.arc(...p, r, 0, TAU); c.fill(); } },
       ring(x, y, r, color, H) { if (pass === 'top') { const p = lift(at(x, y), H); c.strokeStyle = color; c.lineWidth = 1.3; c.beginPath(); c.arc(...p, r, 0, TAU); c.stroke(); } },
+      candle(x, y, H) {
+        if (pass !== 'top') return;
+        const p = lift(at(x, y), H), a = c.globalAlpha, g = c.createRadialGradient(...p, 0, ...p, 62);
+        g.addColorStop(0, 'rgba(255, 168, 84, 0.26)'); g.addColorStop(0.25, 'rgba(255, 138, 58, 0.075)'); g.addColorStop(1, 'rgba(255, 120, 40, 0)');
+        c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(p[0] - 62, p[1] - 62, 124, 124); c.globalCompositeOperation = 'source-over';
+        c.fillStyle = '#ffe6bd'; c.beginPath(); c.arc(...p, 1.9, 0, TAU); c.fill(); c.globalAlpha = a;
+      },
       // A low platform people can stand on: drawn on the floor, so their shadows fall across it.
       plinth(x, y, w, h, H, color) {
         const base = rect(x, y, w, h);
         if (pass === 'floor') poly(c, base, color);
-        if (pass === 'shade') { poly(s, base.map((p) => [p[0] + SX * H * 1.5, p[1] + SY * H * 1.5]), '#6d6c70'); s.globalCompositeOperation = 'source-over'; poly(s, base, '#fff'); s.globalCompositeOperation = 'darken'; }
+        if (pass === 'shade') { poly(s, base.map((p) => [p[0] + SX * H * 1.5, p[1] + SY * H * 1.5]), SHADE); s.globalCompositeOperation = 'source-over'; poly(s, base, '#fff'); s.globalCompositeOperation = 'darken'; }
       },
       box(x, y, w, h, H, color) {
         const base = rect(x, y, w, h);
-        if (pass === 'shade') { const far = base.map((p) => [p[0] + SX * H * 1.5, p[1] + SY * H * 1.5]); base.forEach((p, i) => { const j = (i + 1) % 4; poly(s, [p, base[j], far[j], far[i]], '#6d6c70'); }); poly(s, far, '#6d6c70'); poly(s, base, '#6d6c70'); }
-        if (pass === 'top') { const top = base.map((p) => lift(p, H)); base.forEach((p, i) => { const j = (i + 1) % 4; poly(c, [p, base[j], top[j], top[i]], color); poly(c, [p, base[j], top[j], top[i]], 'rgba(18,14,12,0.38)'); }); poly(c, top, color); }
+        if (pass === 'shade') { const far = base.map((p) => [p[0] + SX * H * 1.5, p[1] + SY * H * 1.5]); base.forEach((p, i) => { const j = (i + 1) % 4; poly(s, [p, base[j], far[j], far[i]], SHADE); }); poly(s, far, SHADE); poly(s, base, SHADE); }
+        if (pass === 'top') { const top = base.map((p) => lift(p, H)); base.forEach((p, i) => { const j = (i + 1) % 4; poly(c, [p, base[j], top[j], top[i]], color); poly(c, [p, base[j], top[j], top[i]], 'rgba(18,14,12,0.38)'); }); poly(c, top, color); c.strokeStyle = 'rgba(255, 214, 172, 0.2)'; c.lineWidth = 0.8; c.stroke(); }
       },
     };
   };
   const shadow = (p, sit) => {
     const L = (sit ? 34 : 78) * p.tall, turn = p.a - SUN;
     s.save(); s.translate(p.x, p.y); s.rotate(SUN);
-    const f = s.createLinearGradient(0, 0, L, 0); f.addColorStop(0, '#58575c'); f.addColorStop(1, '#85848a'); s.fillStyle = f;
+    const f = s.createLinearGradient(0, 0, L, 0); f.addColorStop(0, '#1d1815'); f.addColorStop(1, '#4d443e'); s.fillStyle = f;
     if (sit) { s.beginPath(); s.ellipse(L * 0.38, 0, L * 0.5, 7.2, 0, 0, TAU); s.fill(); s.beginPath(); s.ellipse(L * 0.98, 0, 5.4, 4.2, 0, 0, TAU); s.fill(); }
     else figure(s, L, 0.62 + 0.38 * Math.abs(Math.cos(turn)), Math.sin(p.step) * p.go * Math.abs(Math.sin(turn)) + 0.12 * (1 - p.go), p.skirt);
     s.restore();
@@ -139,8 +148,10 @@ export function crowdAbove(canvas, { listen, calm }) {
     const sw = Math.sin(p.step) * 2.7 * p.go, z = p.tall;
     c.save(); c.translate(p.x, p.y); c.scale(z, z); c.rotate(p.a);
     if (!to.sit) { c.fillStyle = '#141210'; c.beginPath(); c.ellipse(sw + 0.8, -2.1, 2.7, 1.3, 0, 0, TAU); c.ellipse(-sw + 0.8, 2.1, 2.7, 1.3, 0, 0, TAU); c.fill(); }
-    c.restore(); const [x, y] = lift([p.x, p.y], 22); c.save(); c.translate(x, y); c.scale(z, z); c.rotate(p.a);
-    if (to.gift) { c.fillStyle = RED; c.fillRect(4.4, -4.2, 8.2, 8.4); }
+    c.restore(); const [x, y] = lift([p.x, p.y], 22); c.save(); c.translate(x, y); c.scale(z, z);
+    c.save(); c.translate(-SX * 1.3, -SY * 1.3); c.rotate(p.a); c.fillStyle = RIM; c.beginPath(); c.ellipse(0, 0, 3.3, 6.3, 0, 0, TAU); c.fill(); c.restore(); // the light catches one shoulder
+    c.rotate(p.a);
+    if (to.gift) { c.fillStyle = '#c2330f'; c.fillRect(4.4, -4.2, 8.2, 8.4); }
     c.fillStyle = p.coat; c.beginPath(); c.ellipse(0, 0, 3.3, 6.3, 0, 0, TAU); c.fill();
     c.fillStyle = p.hair; c.beginPath(); c.ellipse(0.4, 0, 2.9, 2.6, 0, 0, TAU); c.fill(); c.restore();
   };
@@ -156,7 +167,10 @@ export function crowdAbove(canvas, { listen, calm }) {
     const k = (small ? Math.min(w / 760, (h * 0.5) / 700) : Math.min((w * 0.68) / 960, (h * 0.94) / 770)) * zoom, ox = small ? w / 2 : w * 0.655, oy = small ? h * 0.27 : h * 0.49, q = sheet.width / w;
     view = { k, ox, oy };
     const world = () => { c.setTransform(d * k, 0, 0, d * k, d * ox, d * oy); };
-    c.setTransform(d, 0, 0, d, 0, 0); c.globalAlpha = 1; c.fillStyle = '#d9d6cf'; c.fillRect(0, 0, w, h); c.fillStyle = grain; c.fillRect(0, 0, w, h);
+    c.setTransform(d, 0, 0, d, 0, 0); c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
+    const RX = small ? w * 0.74 : w * 0.43, RY = small ? h * 0.34 : h * 0.6, lamp = c.createRadialGradient(-0.06, -0.08, 0, 0, 0, 1);
+    [[0, '#a0876f'], [0.3, '#87705c'], [0.55, '#584739'], [0.78, '#271e18'], [0.92, '#0c0907'], [1, '#000']].forEach(([a, v]) => lamp.addColorStop(a, v));
+    c.save(); c.translate(ox, oy); c.scale(RX, RY); c.fillStyle = lamp; c.fillRect(-1, -1, 2, 2); c.restore(); c.fillStyle = grain; c.fillRect(0, 0, w, h);
     s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-over'; s.globalAlpha = 1; s.fillStyle = '#fff'; s.fillRect(0, 0, sheet.width, sheet.height);
     s.setTransform(q * k, 0, 0, q * k, q * ox, q * oy); s.globalCompositeOperation = 'darken'; // overlapping shadows never get darker
     const cs = Math.cos(tilt), sn = Math.sin(tilt);

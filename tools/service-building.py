@@ -4,7 +4,7 @@
 import bpy, sys, math, random
 from mathutils import Vector
 which, W, SPP, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
-HS={'1':3.7,'2':3.5,'3':5.2,'4':4.3,'5':3.5}; h=HS[which]; T=.26; IN=10.; WALL=.26; FW=IN+2*WALL; H=round(W*(h+T)/FW)
+h=3.9; T=.26; IN=10.; WALL=.26; FW=IN+2*WALL; H=round(W*(h+T)/FW)
 random.seed(4)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S = bpy.context.scene
