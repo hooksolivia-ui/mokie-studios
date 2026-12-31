@@ -1,0 +1,22 @@
+---
+// The approved service copy, word for word, set in its three natural parts:
+// what it includes, what it is for, and the budget.
+const { text } = Astro.props;
+const a = text.indexOf('. ') + 1;
+const b = text.indexOf('Target budget:');
+---
+<div class="st"><p>{text.slice(0, a)}</p><p>{text.slice(a, b).trim()}</p><p class="st-budget">{text.slice(b)}</p></div>
+<style is:global>
+  .st { font-size: 18px; line-height: 1.34; letter-spacing: -0.02em; display: flex; flex-direction: column; gap: 14px; }
+  .st p + p { color: rgba(255, 255, 255, 0.72); }
+  .st .st-budget { color: #ff8a3d; }
+  .svc-note { font-size: 16px; letter-spacing: -0.02em; color: rgba(255, 255, 255, 0.7); }
+  .svc-list { list-style: none; margin: 0; padding: 0; }
+  .svc-btn { all: unset; cursor: pointer; display: block; }
+  .svc-btn:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  .svc-live { width: 100vw; margin-left: calc(50% - 50vw); --e: max(40px, calc(50vw - 884px)); }
+  .svc-live > .svc-screen { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .svc-canvas { display: none; }
+  .svc-live .svc-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  @media (max-width: 809.98px) { .st { font-size: 16px; gap: 9px; } .svc-live { --e: 24px; } }
+</style>

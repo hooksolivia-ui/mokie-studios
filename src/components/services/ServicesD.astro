@@ -1,0 +1,44 @@
+---
+// Option D. The same crowd seen from above. For each service the people get up and
+// arrange themselves into what that service looks like.
+import SectionHead from '../SectionHead.astro';
+import ServiceText from './ServiceText.astro';
+import { services, servicesNote } from '../../data/site.js';
+---
+<section class="section" id="services">
+  <SectionHead title="Services" note="(Live Brand Experiences)" />
+  <div class="sd" data-services="crowd">
+    <div class="svc-screen">
+      <canvas class="svc-canvas" aria-hidden="true"></canvas>
+      <ul class="svc-list sd-list">
+        {services.map((s) => (
+          <li class="sd-item"><h3><button type="button" class="svc-btn">{s.title}</button></h3><div class="sd-more"><div><ServiceText text={s.text} /></div></div></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <p class="svc-note">{servicesNote}</p>
+</section>
+<style is:global>
+  .sd h3 { font-size: clamp(28px, 2.7vw, 50px); font-weight: 600; letter-spacing: -0.05em; line-height: 1.1; }
+  .sd .svc-canvas { -webkit-mask: linear-gradient(90deg, transparent 33%, #000 45%); mask: linear-gradient(90deg, transparent 33%, #000 45%); }
+  .sd-item + .sd-item { margin-top: 16px; }
+  .sd-more { padding-top: 12px; max-width: 430px; }
+  .sd.svc-live { height: 480vh; }
+  .sd.svc-live .sd-list { position: absolute; left: var(--e); top: 50%; transform: translateY(-46%); width: 33vw; }
+  .sd.svc-live h3 { color: rgba(255, 255, 255, 0.45); transition: color 0.4s; }
+  .sd.svc-live .on h3, .sd.svc-live h3:hover { color: #fff; }
+  .sd.svc-live .sd-more { display: grid; grid-template-rows: 0fr; opacity: 0; padding: 0; transition: grid-template-rows 0.7s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s; }
+  .sd.svc-live .sd-more > div { overflow: hidden; }
+  .sd.svc-live .sd-more .st { padding: 14px 0 12px; }
+  .sd.svc-live .on .sd-more { grid-template-rows: 1fr; opacity: 1; }
+  @media (max-width: 809.98px) {
+    .sd.svc-live { height: 440vh; }
+    .sd.svc-live .sd-list { width: auto; right: 24px; top: auto; bottom: 66px; transform: none; }
+    .sd h3 { font-size: 24px; }
+    .sd .svc-canvas { -webkit-mask: linear-gradient(#000 48%, transparent 56%); mask: linear-gradient(#000 48%, transparent 56%); }
+    .sd-item + .sd-item { margin-top: 7px; }
+    .sd.svc-live .sd-more .st { padding: 8px 0 6px; font-size: 15px; gap: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sd.svc-live :is(h3, .sd-more) { transition: none; } }
+</style>

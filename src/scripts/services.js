@@ -1,8 +1,10 @@
 // Movement for the Services designs. Each one is found by its data-services name.
 import { clamp, smooth, onScroll } from './process.js';
+import { crowd } from './crowd.js';
+import { model } from './model.js';
 
 export function setupServices(tools) {
-  for (const [name, start] of Object.entries({ light, press, window: shapes })) {
+  for (const [name, start] of Object.entries({ light, press, window: shapes, crowd: staged(crowd, '.sd-item'), model: staged(model, '.se-item', '.se-index button'), doors })) {
     const el = document.querySelector(`[data-services="${name}"]`);
     if (el) tools.onCleanup(start(el, tools));
   }
@@ -137,4 +139,49 @@ function shapes(el, { listen, calm }) {
     items.forEach((it, i) => it.style.setProperty('--on', (1 - smooth((Math.abs(t - i) - 0.06) / 0.3)).toFixed(3)));
   });
   return () => s.stop();
+}
+
+// D and E: a pinned screen with five steps. Scrolling moves through them, names jump to them.
+function staged(show, itemSel, jumpSel = itemSel + ' button') {
+  return (el, tools) => {
+    const probe = document.createElement('canvas').getContext(show === model ? 'webgl' : '2d');
+    if (!probe) return () => {};
+    const items = [...el.querySelectorAll(itemSel)], jumps = [...el.querySelectorAll(jumpSel)];
+    el.classList.add('svc-live');
+    let change = () => {}, at = -1;
+    const end = show(el, { ...tools, pick: (fn) => { change = fn; } });
+    const s = onScroll(tools.listen, () => {
+      const box = el.getBoundingClientRect();
+      const n = Math.min(4, Math.floor(clamp(-box.top / (box.height - innerHeight)) * 5));
+      if (n === at) return;
+      at = n;
+      items.forEach((it, i) => it.classList.toggle('on', i === n));
+      jumps.forEach((b, i) => { b.classList.toggle('on', i === n); b.toggleAttribute('aria-current', i === n); });
+      change(n);
+    });
+    jumps.forEach((b, i) => tools.listen(b, 'click', () => {
+      const box = el.getBoundingClientRect();
+      window.scrollTo({ top: scrollY + box.top + ((i + 0.4) / 5) * (box.height - innerHeight), behavior: 'instant' });
+    }));
+    return () => { s.stop(); end(); };
+  };
+}
+
+// F: the doors. Point, tap or tab to open one. On a phone they open as they reach the middle.
+function doors(el, { listen }) {
+  const items = [...el.querySelectorAll('.sf-item')];
+  const open = (n) => items.forEach((it, i) => it.classList.toggle('on', i === n));
+  let wait = 0;
+  items.forEach((it, i) => {
+    listen(it, 'pointerenter', (e) => { if (e.pointerType === 'mouse' && innerWidth >= 810) { clearTimeout(wait); wait = setTimeout(open, 110, i); } });
+    listen(it, 'pointerleave', () => clearTimeout(wait));
+    listen(it, 'click', () => open(i));
+    listen(it.querySelector('button'), 'focus', () => open(i));
+  });
+  let greeted = false;
+  const s = onScroll(listen, () => {
+    if (innerWidth >= 810) { if (!greeted && el.getBoundingClientRect().top < innerHeight * 0.45) { greeted = true; open(0); } return; }
+    items.forEach((it) => { const r = it.firstElementChild.getBoundingClientRect(); it.classList.toggle('on', r.top < innerHeight * 0.55 && r.bottom > 40); });
+  });
+  return () => { s.stop(); clearTimeout(wait); };
 }

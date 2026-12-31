@@ -4,13 +4,16 @@ import Home from '../../components/Home.astro';
 import A from '../../components/services/ServicesA.astro';
 import B from '../../components/services/ServicesB.astro';
 import C from '../../components/services/ServicesC.astro';
-export const getStaticPaths = () => ['a', 'b', 'c'].map((option) => ({ params: { option } }));
+import D from '../../components/services/ServicesD.astro';
+import E from '../../components/services/ServicesE.astro';
+import F from '../../components/services/ServicesF.astro';
+export const getStaticPaths = () => ['a', 'b', 'c', 'd', 'e', 'f'].map((option) => ({ params: { option } }));
 const { option } = Astro.params;
 ---
-<Home services={{ a: A, b: B, c: C }[option]} preview>
+<Home services={{ a: A, b: B, c: C, d: D, e: E, f: F }[option]} preview>
   <nav class="switcher" aria-label="Services design previews">
     <span>Services</span>
-    {['a', 'b', 'c'].map((o) => (
+    {(option < 'd' ? ['a', 'b', 'c'] : ['d', 'e', 'f']).map((o) => (
       <a href={`/preview/services-${o}/#services`} data-astro-reload aria-current={o === option ? 'page' : undefined} aria-label={`Option ${o.toUpperCase()}`}>{o.toUpperCase()}</a>
     ))}
   </nav>
