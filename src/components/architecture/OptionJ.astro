@@ -51,17 +51,17 @@ const list = (t) => t.split(/(, | and |\.$)/).filter(Boolean).reduce((a, x, i) =
   @media (hover: hover) { .aj button:hover { color: #fff; } }
   .aj:global(.live) .aj-one { position: absolute; inset: 0; padding: 0; pointer-events: none; visibility: hidden; opacity: 0; }
   .aj:global(.live) .aj-one:global(.on) { visibility: visible; opacity: 1; transition: opacity 0.6s 0.3s; }
-  .aj:global(.live) h3 { position: absolute; top: 0; left: 0; right: 0; text-align: center; padding: 30px 40px 6px; }
-  .aj:global(.live) .aj-info { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: min(50vw, 1000px); max-width: none; margin: 0; grid-template-columns: 1fr auto; gap: 0 3.4vw; padding: 10px 0 26px; }
+  .aj:global(.live) h3 { position: absolute; top: 0; left: 0; right: 0; text-align: center; padding: 34px 40px 12px; }
+  .aj:global(.live) .aj-info { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: min(66vw, 1240px); max-width: none; margin: 0; grid-template-columns: 1fr auto; gap: 0 9vw; padding: 22px 0 30px; }
   .aj:global(.live) :is(h3, .aj-text, .aj-types) { pointer-events: auto; }
-  @media (max-width: 1199.98px) { .aj:global(.live) .aj-info { gap: 0 3vw; } .aj-types { grid-template-columns: auto; } }
+  @media (max-width: 1199.98px) { .aj:global(.live) .aj-info { width: calc(100vw - 80px); gap: 0 6vw; } }
   @media (max-width: 809.98px) {
     .aj { padding: 8px 24px 0; margin-bottom: 90px; }
     .aj h3 { font-size: min(9vw, 60px); line-height: 0.98; }
     .aj:global(.live) .aj-floor { margin: 0 -24px; min-height: 0; max-height: none; }
     .aj:global(.live) h3 { padding: 24px 16px 4px; }
     .aj button { font-size: 15.5px; }
-    .aj:global(.live) .aj-info { width: calc(100vw - 48px); grid-template-columns: 1fr; gap: 22px; padding: 4px 0 36px; bottom: auto; }
+    .aj:global(.live) .aj-info { width: calc(100vw - 48px); grid-template-columns: 1fr; gap: 26px; padding: 14px 0 56px; bottom: auto; }
     .aj-text { font-size: 18px; }
     .aj-types { font-size: 15px; grid-template-columns: 1fr 1fr; gap: 3px 16px; line-height: 1.35; }
   }

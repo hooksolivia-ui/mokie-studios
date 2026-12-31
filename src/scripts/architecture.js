@@ -46,16 +46,17 @@ export const above = () => mount('[data-above]', (el, { listen, calm }) => {
     const say = h(names), tell = h(infos), tag = h(buttons), wide = 1.24;
     let r, rows = 0, lit;
     if (tall) { r = Math.min(((w - 48) / 2 - 8) / 2 / wide, 96); lit = Math.min(w * 0.86, 520); rows = 2 * (r * 2 + tag + 26) + 20; stage.style.height = say + lit + tell + rows + 'px'; infos.forEach((x) => { x.style.top = say + lit + 'px'; }); }
-    else { stage.style.height = ''; infos.forEach((x) => { x.style.top = ''; }); lit = stage.clientHeight - say - tell; r = Math.min(((lit + tell - 24) / 2 - tag - 22) / 2, (w * 0.228) / 2 / wide); }
-    const big = tall ? w : Math.min(w * 0.54, lit * 1.5);
+    else { stage.style.height = ''; infos.forEach((x) => { x.style.top = ''; }); lit = stage.clientHeight - say - tell; r = 0; }
+    const big = tall ? w : Math.min(w * 0.54, lit * 1.42);
+    if (!tall) r = Math.min(((w - big * 1.04) / 4 - 16) / wide, lit * 0.27);
     buttons.forEach((b) => { b.style.paddingTop = r * 2 + 8 + 'px'; });
     L = { tall, w, say, lit, tell, tag, r, wide, big, less: buttons[0].offsetWidth, k: tall ? Math.min(w / 1010, lit / 720) : Math.min(big / 960, lit / 700) };
   };
-  // The four that wait: two each side of the middle, in order around it (on a phone, two by two beneath).
+  // The ones that wait: the next and the last, either side of the middle (on a phone, all four, two by two beneath).
   const seat = (n) => {
     if (L.tall) return { x: L.w / 2 + (n % 2 ? 1 : -1) * (L.w - 48) / 4, y: L.say + L.lit + L.tell + 20 + L.r + (n > 1 ? L.r * 2 + L.tag + 26 : 0) };
-    const out = Math.max((L.w - L.big) / 4, L.r * L.wide + 14), tall = L.lit + L.tell - 24, high = L.say + tall * 0.25 - L.tag / 2, low = L.say + tall * 0.75 - L.tag / 2; // the full height, beside the words
-    return { x: n < 2 ? L.w - out : out, y: n === 0 || n === 3 ? high : low };
+    const side = (L.w - L.big * 1.04) / 4, y = L.say + L.lit / 2, far = L.r * L.wide * 1.3; // one each side; the other two are out of sight until their turn
+    return { x: [L.w - side, L.w + far, -far, side][n], y };
   };
   // Where light i is while the floor is at `turn`.
   const place = (i) => {
@@ -67,6 +68,7 @@ export const above = () => mount('[data-above]', (el, { listen, calm }) => {
     const { x, y, o, here } = place(i), ease = o * o * (3 - 2 * o), lift = here * (1 + glow[i] * 0.09 * (1 - ease));
     buttons[i].style.transform = `translate(${x - L.less / 2}px, ${y - L.r}px)`;
     buttons[i].style.opacity = Math.max(0, 1 - o * 2.5) * here;
+    buttons[i].style.visibility = x < 0 || x > L.w ? 'hidden' : '';
     const rx = mix(L.r * L.wide, L.tall ? L.w * 0.6 : L.big * 0.52, ease) * lift, ry = mix(L.r, L.lit * 0.53, ease) * lift;
     return { x, y, rx, ry, k: mix((L.r * L.wide * 2) / 1040, L.k, ease) * lift, dim: 1 - Math.max(ease, glow[i]) };
   });
