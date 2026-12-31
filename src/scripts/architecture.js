@@ -35,15 +35,18 @@ export const building = () => mount('[data-building]', (el, { listen, calm }) =>
 export const above = () => mount('[data-above]', (el, { listen, calm }) => {
   const stage = el.querySelector('.ak-floor'), canvas = el.querySelector('canvas');
   const parts = [...el.querySelectorAll('.ak-one')], names = parts.map((x) => x.querySelector('h3')), infos = parts.map((x) => x.querySelector('.ak-info'));
-  const [back, next] = el.querySelectorAll('.ak-go'), N = parts.length, round = (n) => ((n % N) + N) % N;
+  const side = el.classList.contains('side'), [back, next] = el.querySelectorAll('.ak-go'), N = parts.length, round = (n) => ((n % N) + N) % N;
   let on = 0, to = 0, iris = 1, id = 0, last = 0, spot = null;
   el.classList.add('live');
   const measure = () => {
-    const tall = innerWidth < 810, w = stage.clientWidth, h = (list) => Math.max(...list.map((x) => x.offsetHeight)), say = h(names), tell = h(infos);
-    stage.style.height = tall ? say + Math.min(w * 1.02, 620) + tell + 'px' : '';
-    const lit = stage.clientHeight - say - tell, y = say + lit / 2;
-    spot = { x: w / 2, y, rx: tall ? w * 0.72 : Math.min(w * 0.5, lit * 1.25), ry: lit * (tall ? 0.6 : 0.58), k: tall ? Math.min(w / 900, lit / 680) : Math.min(w / 1000, lit / 690), dim: 0 };
-    stage.style.setProperty('--y', y + 'px');
+    const tall = innerWidth < 810, w = stage.clientWidth, L = Math.min(w, 600); // on a phone the light sits above the words
+    stage.style.height = tall ? L + Math.max(...infos.map((x) => x.offsetHeight)) + 'px' : '';
+    stage.style.setProperty('--light', L + 'px');
+    const h = tall ? L : stage.clientHeight, y = h * (tall ? 0.5 : 0.41);
+    spot = side && !tall ? { x: w * 0.7, y: h * 0.47, rx: Math.min(w * 0.4, h * 0.92), ry: h * 0.55, k: Math.min((w * 0.62) / 1000, h / 780), dim: 0 }
+      : { x: w / 2, y, rx: tall ? w * 0.72 : Math.min(w * 0.56, h * 1.12), ry: h * (tall ? 0.54 : 0.5), k: tall ? Math.min(w / 900, L / 700) : Math.min(w / 1000, h / 850), dim: 0 };
+    // The arrows sit level with the scene, or a little higher when the name reaches up that far.
+    stage.style.setProperty('--y', (tall || side ? y : Math.min(y, h - 44 - Math.max(...infos.map((x) => x.offsetHeight)) - 64)) + 'px');
   };
   measure();
   const away = { x: -999, y: -999, rx: 0.01, ry: 0.01, k: 0.01, dim: 0 };
@@ -70,7 +73,6 @@ export const above = () => mount('[data-above]', (el, { listen, calm }) => {
   };
   const choose = (n) => {
     to = round(n);
-    el.classList.remove('types');
     if (calm) { on = to; show(); return; }
     parts[on].classList.toggle('on', to === on); // the words leave as the light closes
     id ||= requestAnimationFrame(frame);
@@ -78,10 +80,6 @@ export const above = () => mount('[data-above]', (el, { listen, calm }) => {
   show();
   listen(back, 'click', () => choose(to - 1));
   listen(next, 'click', () => choose(to + 1));
-  el.querySelectorAll('.ak-more').forEach((b) => listen(b, 'click', () => el.classList.toggle('types')));
-  const tell = () => el.querySelectorAll('.ak-more').forEach((b) => { const open = el.classList.contains('types'); b.setAttribute('aria-expanded', open); b.textContent = open ? 'Close' : 'Project types'; });
-  const watch = new MutationObserver(tell);
-  watch.observe(el, { attributes: true, attributeFilter: ['class'] });
   let touch = null;
   listen(canvas, 'touchstart', (e) => { touch = e.touches[0]; }, { passive: true });
   listen(canvas, 'touchend', (e) => {
@@ -100,5 +98,5 @@ export const above = () => mount('[data-above]', (el, { listen, calm }) => {
   });
   listen(stage, 'pointerleave', () => { was = null; crowd.leave(); });
   listen(window, 'scroll', () => crowd.move(40 - el.getBoundingClientRect().top / 90), { passive: true }); // and a few steps as the page scrolls
-  return () => { cancelAnimationFrame(id); watch.disconnect(); crowd.stop(); };
+  return () => { cancelAnimationFrame(id); crowd.stop(); };
 });

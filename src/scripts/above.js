@@ -12,21 +12,37 @@ const face = (x, y, tx, ty) => Math.atan2(ty - y, tx - x);
 const wrap = (v, n) => ((v % n) + n) % n;
 const away = (i) => { const a = rnd(i, 9) * TAU; return { x: Math.cos(a) * 1150, y: Math.sin(a) * 900, a, gone: true }; };
 // The hero's ember light, near-black figures, and one pale thing in every scene.
-const K = { lamp: [[0, '#ff7426'], [0.3, '#ee4a0e'], [0.55, '#b32a05'], [0.78, '#4c0f02'], [0.93, '#120300'], [1, '#000']], shade: '#1c0a05', near: '#120603', far: '#4a1c0d', rim: 'rgba(255, 196, 150, 0.8)', hero: '#fff0e2', heroSoft: '#ffd3ae', dark: '#120604', stage: '#1d0a05', carpet: 'rgba(20, 4, 0, 0.35)', wall: '#1d0904', counter: '#090302', hotCounter: '#2a0d05', gift: '#fff0e2', edge: 'rgba(255, 190, 140, 0.35)' };
+const K = { lamp: [[0, '#ff7426'], [0.3, '#ee4a0e'], [0.55, '#b32a05'], [0.78, '#4c0f02'], [0.93, '#120300'], [1, '#000']], shade: '#1c0a05', near: '#120603', far: '#4a1c0d', rim: 'rgba(255, 196, 150, 0.8)', hero: '#ecebe8', heroSoft: '#e2d6cb', dark: '#120604', stage: '#1d0a05', carpet: 'rgba(20, 4, 0, 0.35)', wall: '#1d0904', counter: '#090302', hotCounter: '#2a0d05', gift: '#ecebe8', edge: 'rgba(255, 190, 140, 0.35)', bottle: '#e23c08', bottleLit: '#ff7a3a', rope: '#6b1a06' };
 
 // Walkers are spaced along their lane rather than scattered, so they do not bunch up.
 const stroll = (i, y, way, speed = 22) => (t) => ({ x: wrap(i * 0.618034 % 1 * 2400 + t * way * (speed + rnd(i, 4) * 7), 2400) - 1200, y, a: way > 0 ? 0 : Math.PI });
 
 const FORMS = [
-  // Something in the middle of a square that people cannot walk past.
-  { zoom: 0.94, place(i) {
-    if (i < 40) { const a = i * 2.39996 + 0.3, r = 172 + Math.pow(rnd(i, 2), 1.8) * 130, x = Math.cos(a) * r, y = Math.sin(a) * r * 0.96; return { x, y, a: face(x, y, 0, 0) + jit(i, 5, 0.2) }; }
-    if (i < 46) { const a = [0.6, 1.0, 2.9, 3.2, 4.4, 5.3][i - 40], r = [70, 78, 92, 60, 40, 104][i - 40]; return { x: Math.cos(a) * r, y: Math.sin(a) * r, a: a + 2.4 }; }
-    if (i < 74) { const way = i % 2 ? 1 : -1, walk = stroll(i, (i % 2 ? 332 : -332) + jit(i, 2, 40), way);
-      return { walk: way > 0 ? walk : (t) => { const p = walk(t); return { ...p, fade: Math.max(0, Math.min(1, (p.x + 240) / 110)) }; } }; } // clear of the title
-    if (i < 84) { const n = i - 74, a = n * 1.33 + 0.2; return { walk: (t) => { const r = 520 - wrap(rnd(i) * 220 + t * 17, 220); const x = Math.cos(a) * r, y = Math.sin(a) * r * 0.8; return { x, y, a: a + Math.PI, fade: y < -170 ? Math.max(0, Math.min(1, (x + 240) / 110)) : 1 }; } }; }
+  // A pop-up with its roof off: a bright room, a bottle three times anyone's height, and a line around the ropes to get in.
+  { tilt: 0.07, place(i) {
+    if (i < 13) { // around the bottle, looking up at it, some holding up a phone
+      const [x, y] = [[-138, -58], [-112, -30], [-78, -14], [-136, -172], [-92, -194], [-48, -192], [-6, -172], [20, -144], [-150, -112], [-46, 20], [-68, 38], [66, -176], [84, -194]][i];
+      return { x: x + jit(i, 1, 4), y: y + jit(i, 2, 4), a: face(x, y, -78, -112) + jit(i, 3, 0.15) };
+    }
+    if (i < 21) { const n = i - 13, staff = n < 3; return staff ? { x: 196, y: -170 + n * 62, a: Math.PI } : { x: 136 + jit(i, 1, 7), y: -182 + (n - 3) * 39 + jit(i, 2, 5), a: jit(i, 3, 0.4) }; }
+    if (i === 21) return { x: 72, y: 116, a: Math.PI / 2 }; // on the door
+    if (i === 22) return { x: 118, y: 74, a: -Math.PI / 2 - 0.3 };
+    if (i === 23) return { x: 84, y: 42, a: -Math.PI / 2 - 0.5 };
+    if (i < 53) { // the line, folded back on itself
+      const n = i - 24, step = 34, row = [[104, 168, -290], [-290, 246, 330]]; let d = n * step + jit(i, 1, 5);
+      for (const [from, y, to] of row) { const long = Math.abs(to - from), way = Math.sign(to - from); if (d < long) return { x: from + way * d, y: y + jit(i, 2, 4), a: (way > 0 ? Math.PI : 0) + jit(i, 3, 0.5) }; d -= long; }
+      return away(i);
+    }
+    if (i < 78) { const way = i % 2 ? 1 : -1; return { walk: stroll(i, (way > 0 ? -322 : 338) + jit(i, 2, 20), way) }; }
     return away(i);
-  }, set(d) { d.disc(0, 0, 134); } },
+  }, set(d) {
+    d.flat(-186, -240, 406, 340, K.hero);
+    d.box(-190, -244, 414, 5, 42, K.heroSoft); d.box(-190, -240, 5, 340, 42, K.heroSoft); d.box(219, -240, 5, 340, 42, K.heroSoft); d.box(-190, 98, 220, 5, 42, K.heroSoft);
+    d.box(160, -212, 18, 226, 22, K.hotCounter);
+    for (let n = 0; n < 7; n++) d.box(164, -200 + n * 32, 9, 9, 34, K.bottle);
+    d.bottle(-78, -112, 34, 172);
+    for (const [y, a, b] of [[138, -316, 60], [208, -262, 352]]) { d.box(a, y - 0.8, b - a, 1.6, 7, K.rope); for (let x = a; x <= b + 1; x += (b - a) / 6) d.box(x - 3, y - 3, 6, 6, 9, K.wall); }
+  } },
   // One table. Everyone has a place.
   { zoom: 1.12, tilt: -0.13, place(i) {
     if (i < 32) { const s = i % 2 ? 1 : -1; return { x: -345 + Math.floor(i / 2) * 46 + jit(i, 1, 3), y: s * 47, a: -s * Math.PI / 2 + (Math.floor(i / 4) % 3 ? jit(i, 3, 0.25) : (i % 4 < 2 ? 0.6 : -0.6) * -s), sit: true }; }
@@ -122,7 +138,22 @@ export function crowdAbove(canvas, { listen, calm, plan }) {
     const rect = (x, y, w, h) => [at(x, y), at(x + w, y), at(x + w, y + h), at(x, y + h)];
     return {
       flat(x, y, w, h, color, H = 0) { if (pass === (H ? 'top' : 'floor')) poly(c, rect(x, y, w, h).map((p) => lift(p, H)), color); },
-      disc(x, y, r) { if (pass === 'floor') { const p = at(x, y), g = c.createRadialGradient(...p, 0, ...p, r); g.addColorStop(0, K.hero); g.addColorStop(0.7, K.hero); g.addColorStop(1, K.heroSoft); c.fillStyle = g; c.beginPath(); c.arc(...p, r, 0, TAU); c.fill(); } },
+      // An oversized bottle, standing up. From above it is a few circles; its shadow says what it is.
+      bottle(x, y, r, H) {
+        const p = at(x, y);
+        if (pass === 'shade') {
+          const L = H * 1.5, n = r * 0.36, k = r * 0.46;
+          s.save(); s.translate(...p); s.rotate(SUN); s.fillStyle = K.shade; s.beginPath(); s.arc(0, 0, r, 0, TAU); s.fill();
+          s.beginPath(); s.moveTo(0, -r); s.lineTo(L * 0.56, -r); s.bezierCurveTo(L * 0.67, -r, L * 0.65, -n, L * 0.75, -n); s.lineTo(L * 0.87, -n); s.lineTo(L * 0.87, -k); s.lineTo(L, -k);
+          s.lineTo(L, k); s.lineTo(L * 0.87, k); s.lineTo(L * 0.87, n); s.lineTo(L * 0.75, n); s.bezierCurveTo(L * 0.65, n, L * 0.67, r, L * 0.56, r); s.lineTo(0, r); s.closePath(); s.fill(); s.restore();
+        }
+        if (pass === 'top') {
+          const round = (h, R, fill) => { const [a, b] = lift(p, h); c.fillStyle = fill; c.beginPath(); c.arc(a, b, R, 0, TAU); c.fill(); };
+          for (let h = 0; h < H * 0.6; h += 6) round(h, r, '#8f2004');
+          const [a, b] = lift(p, H * 0.6), g = c.createRadialGradient(a - r * 0.45, b - r * 0.4, 0, a, b, r); g.addColorStop(0, K.bottleLit); g.addColorStop(0.55, K.bottle); g.addColorStop(1, '#a82805');
+          round(H * 0.6, r, g); round(H * 0.72, r * 0.62, 'rgba(90, 16, 0, 0.28)'); round(H * 0.78, r * 0.4, '#8f2004'); round(H * 0.88, r * 0.47, '#5a1202'); round(H, r * 0.46, K.hero);
+        }
+      },
       ring(x, y, r, color, H) { if (pass === 'top') { const p = lift(at(x, y), H); c.strokeStyle = color; c.lineWidth = 1.3; c.beginPath(); c.arc(...p, r, 0, TAU); c.stroke(); } },
       candle(x, y, H) {
         if (pass !== 'top') return;

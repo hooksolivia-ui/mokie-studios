@@ -224,8 +224,8 @@ function setupHover() {
   document.querySelectorAll('.view-all').forEach((el) => {
     const icon = el.querySelector('svg');
     hover(el,
-      () => { if (desktop()) { animate(el, { color: 'rgba(255,255,255,0.7)' }, SNAP); animate(icon, { rotate: -45 }, SNAP); } },
-      () => { animate(el, { color: 'rgba(255,255,255,1)' }, SNAP); animate(icon, { rotate: 0 }, SNAP); });
+      () => { if (desktop()) { animate(el, { color: 'rgba(236,235,232,0.7)' }, SNAP); animate(icon, { rotate: -45 }, SNAP); } },
+      () => { animate(el, { color: 'rgba(236,235,232,1)' }, SNAP); animate(icon, { rotate: 0 }, SNAP); });
   });
   document.querySelectorAll('.line-btn-large, .line-btn-responsive').forEach((el) => {
     const gap = el.querySelector('.line-btn-gap');
