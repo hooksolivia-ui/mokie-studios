@@ -76,7 +76,7 @@ export const above = () => mount('[data-above]', (el, { listen, calm }) => {
     id = iris < 1 || to !== on ? requestAnimationFrame(frame) : 0;
     if (!id) last = 0;
   };
-  const mark = () => picks.forEach((x, i) => { x.classList.toggle('on', i === to); x.setAttribute('aria-pressed', i === to); });
+  const mark = () => picks.forEach((x, i) => { x.classList.toggle('on', i === to); });
   const choose = (n) => {
     to = round(n);
     mark();
@@ -85,8 +85,9 @@ export const above = () => mount('[data-above]', (el, { listen, calm }) => {
     id ||= requestAnimationFrame(frame);
   };
   show();
-  picks.forEach((x, i) => listen(x, 'click', () => {
+  picks.forEach((x, i) => listen(x, 'click', (e) => {
     if (i !== to) choose(i);
+    if (!e.detail) next.focus({ preventScroll: true }); // from a keyboard: this button is about to leave, so hand over to Next
     // On a phone the list sits under the words, so come back up to the light.
     const top = stage.getBoundingClientRect().top - 72;
     if (innerWidth < 810 && top < 0) window.scrollBy({ top, behavior: calm ? 'instant' : 'smooth' });
