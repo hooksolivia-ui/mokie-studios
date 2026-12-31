@@ -1,0 +1,191 @@
+// Option E: a crowd photographed from straight above in low sun. Each person is a few pixels of
+// shoulder and hair; the long shadow is what tells you someone is there, walking, waiting, talking.
+// Space is about 1000 x 760, centred on 0,0.
+const TAU = Math.PI * 2;
+const SUN = 0.62; // the direction every shadow falls, in radians
+const SX = Math.cos(SUN), SY = Math.sin(SUN);
+const COUNT = 118;
+const rnd = (i, k = 1) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+const jit = (i, k, n) => (rnd(i, k) - 0.5) * 2 * n;
+const face = (x, y, tx, ty) => Math.atan2(ty - y, tx - x);
+const wrap = (v, n) => ((v % n) + n) % n;
+const away = (i) => { const a = rnd(i, 9) * TAU; return { x: Math.cos(a) * 1150, y: Math.sin(a) * 900, a, gone: true }; };
+const RED = '#d8330a', INK = '#1d1b19', WHITE = '#f1efea', PALE = '#cbc7bf';
+
+// Walkers are spaced along their lane rather than scattered, so they do not bunch up.
+const stroll = (i, y, way, speed = 22) => (t) => ({ x: wrap(i * 0.618034 % 1 * 2400 + t * way * (speed + rnd(i, 4) * 7), 2400) - 1200, y, a: way > 0 ? 0 : Math.PI });
+
+const FORMS = [
+  // Something in the middle of a square that people cannot walk past.
+  { zoom: 0.94, place(i) {
+    if (i < 40) { const a = i * 2.39996 + 0.3, r = 172 + Math.pow(rnd(i, 2), 1.8) * 130, x = Math.cos(a) * r, y = Math.sin(a) * r * 0.96; return { x, y, a: face(x, y, 0, 0) + jit(i, 5, 0.2) }; }
+    if (i < 46) { const a = [0.6, 1.0, 2.9, 3.2, 4.4, 5.3][i - 40], r = [70, 78, 92, 60, 40, 104][i - 40]; return { x: Math.cos(a) * r, y: Math.sin(a) * r, a: a + 2.4 }; }
+    if (i < 74) { const way = i % 2 ? 1 : -1; return { walk: stroll(i, (i % 2 ? 332 : -332) + jit(i, 2, 40), way) }; }
+    if (i < 84) { const n = i - 74, a = n * 1.33 + 0.2; return { walk: (t) => { const r = 520 - wrap(rnd(i) * 220 + t * 17, 220); return { x: Math.cos(a) * r, y: Math.sin(a) * r * 0.8, a: a + Math.PI }; } }; }
+    return away(i);
+  }, set(d) { d.disc(0, 0, 134, RED); } },
+  // One table. Everyone has a place.
+  { zoom: 1.12, tilt: -0.13, place(i) {
+    if (i < 32) { const s = i % 2 ? 1 : -1; return { x: -345 + Math.floor(i / 2) * 46 + jit(i, 1, 3), y: s * 47, a: -s * Math.PI / 2 + (Math.floor(i / 4) % 3 ? jit(i, 3, 0.25) : (i % 4 < 2 ? 0.6 : -0.6) * -s), sit: true }; }
+    if (i < 36) { const n = i - 32; return { walk: (t) => ({ x: Math.sin(t * 0.11 + n * 1.7) * 380, y: n % 2 ? 122 : -122, a: Math.cos(t * 0.11 + n * 1.7) > 0 ? 0 : Math.PI }) }; }
+    if (i < 43) { const n = i - 36, g = n < 3 ? 0 : 1, a = n * 2.1, cx = g ? 290 : 150, cy = g ? 205 : -215, x = cx + Math.cos(a) * 19, y = cy + Math.sin(a) * 19; return { x, y, a: face(x, y, cx, cy) }; }
+    return away(i);
+  }, set(d) {
+    d.box(-372, -29, 744, 58, 15, WHITE); d.flat(-372, -6, 744, 12, RED, 15);
+    for (let n = 0; n < 16; n++) for (const s of [-1, 1]) d.ring(-345 + n * 46, s * 18, 7, PALE, 15);
+  } },
+  // The second before the cloth comes off.
+  { tilt: 0.05, place(i) {
+    if (i === 0) return { x: -96, y: -196, a: 0.1 };
+    let n = i - 1, row = 0; while (n >= 9 + row * 2) { n -= 9 + row * 2; row++; }
+    const count = 9 + row * 2, r = 178 + row * 46, a = Math.PI / 2 + (n - (count - 1) / 2) * (32 / r) * (1 + 0.0 * row) + Math.sign(n - (count - 1) / 2) * (13 / r);
+    const x = Math.cos(a) * r + jit(i, 1, 4), y = -205 + Math.sin(a) * r + jit(i, 2, 4); if (row > 7) return away(i); return { x, y, a: face(x, y, 0, -205) };
+  }, set(d) { d.plinth(-205, -290, 410, 150, 9, WHITE); d.box(-42, -250, 84, 84, 74, RED); } },
+  // A hall in plan: aisles, stands, conversations.
+  { zoom: 0.95, tilt: -0.05, place(i) {
+    const S = [[-300, -205], [0, -205], [300, -205], [-300, 205], [0, 205], [300, 205]];
+    if (i < 60) { const [bx, by] = S[i % 6], k = Math.floor(i / 6), s = by < 0 ? 1 : -1;
+      if (k < 1) return { x: bx + 4, y: by - s * 26, a: s * Math.PI / 2 };
+      const g = Math.floor((k - 1) / 3), cx = bx + [-62, 58, 4][g] + jit(i % 6 + g * 7, 4, 12), cy = by + s * ([26, 34, 92][g] + jit(i % 6 + g * 5, 5, 10)), a = k * 2.1 + (i % 6), x = cx + Math.cos(a) * 17, y = cy + Math.sin(a) * 17; return { x, y, a: face(x, y, cx, cy) }; }
+    if (i < 92) { const way = i % 2 ? 1 : -1; return { walk: stroll(i, way * 22 + jit(i, 2, 18), way, 22) }; }
+    return away(i);
+  }, set(d) {
+    [[-300, -205], [0, -205], [300, -205], [-300, 205], [0, 205], [300, 205]].forEach(([x, y], n) => {
+      const s = y < 0 ? 1 : -1, hot = n === 1;
+      d.flat(x - 118, y - 92, 236, 184, hot ? RED : '#e4e1da');
+      d.box(x - 118, s > 0 ? y - 96 : y + 92, 236, 4, 62, hot ? RED : WHITE); d.box(n % 2 ? x - 122 : x + 118, s > 0 ? y - 96 : y - 26, 4, 122, 62, hot ? RED : WHITE);
+      d.box(x - 42, y - s * 2 - 7, 84, 14, 22, hot ? WHITE : INK);
+    });
+  } },
+  // It leaves in everyone's hands.
+  { zoom: 0.95, place(i) {
+    if (i < 8) { const a = (i / 8) * TAU + 0.2; const x = Math.cos(a) * 66, y = Math.sin(a) * 66; return { x, y, a: a + Math.PI }; }
+    if (i > 86) return away(i);
+    const a = i * 2.39996, speed = 17 + rnd(i, 4) * 8, start = rnd(i, 2) * 400; return { gift: true, walk: (t) => { const r = 98 + wrap(start + t * speed, 400); return { x: Math.cos(a) * r * 1.0, y: Math.sin(a) * r * 0.9, a: Math.atan2(Math.sin(a) * 0.9, Math.cos(a)) }; } };
+  }, set(d) { for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) d.box(-32 + c * 22, -32 + r * 22, 20, 20, [16, 34, 16, 34, 52, 34, 16, 34, 16][r * 3 + c], RED); } },
+];
+
+const COATS = [INK, '#2a2927', INK, '#3d3b38', '#e9e6df', '#8d8880', '#2c3036', INK, '#b5aea3', '#57534d'];
+const HAIR = ['#141210', '#231a15', '#141210', '#3a2a20', '#141210', '#8a857d'];
+
+// A figure lying along +x, feet at 0, head at 1. `w` narrows it when turned side-on; `s` is the stride.
+function figure(g, L, w, s, skirt) {
+  const y = (v) => v * L * w, x = (v) => v * L;
+  g.beginPath();
+  for (const k of [-1, 1]) { // legs, then shoes
+    const foot = k * 0.034 * L * w + s * k * 0.13 * L, knee = k * 0.036 * L * w + s * k * 0.05 * L;
+    g.moveTo(x(0), foot - x(0.017)); g.lineTo(x(0.26), knee - x(0.024)); g.lineTo(x(0.5), k * y(0.036) - x(0.04)); g.lineTo(x(0.5), k * y(0.036) + x(0.04)); g.lineTo(x(0.26), knee + x(0.024)); g.lineTo(x(0), foot + x(0.019)); g.closePath();
+  }
+  const hem = skirt ? 0.3 : 0.46, flare = skirt ? 0.108 : 0.078;
+  g.moveTo(x(hem), -y(flare)); // coat or dress, waist, shoulders, neck
+  g.bezierCurveTo(x(0.52), -y(0.082), x(0.56), -y(0.06), x(0.63), -y(0.063));
+  g.bezierCurveTo(x(0.7), -y(0.072), x(0.76), -y(0.098), x(0.8), -y(0.108));
+  g.bezierCurveTo(x(0.83), -y(0.108), x(0.836), -y(0.05), x(0.856), -y(0.028) - x(0.004));
+  g.lineTo(x(0.885), -x(0.024)); g.lineTo(x(0.885), x(0.024)); g.lineTo(x(0.856), y(0.028) + x(0.004));
+  g.bezierCurveTo(x(0.836), y(0.05), x(0.83), y(0.108), x(0.8), y(0.108));
+  g.bezierCurveTo(x(0.76), y(0.098), x(0.7), y(0.072), x(0.63), y(0.063));
+  g.bezierCurveTo(x(0.56), y(0.06), x(0.52), y(0.082), x(hem), y(flare)); g.closePath();
+  for (const k of [-1, 1]) { // arms
+    const swing = -s * k * 0.09 * L, out = k * y(0.1), hand = k * y(0.118) + swing;
+    g.moveTo(x(0.81), out - x(0.02)); g.lineTo(x(0.62), k * y(0.118) + swing * 0.35 - x(0.021)); g.lineTo(x(0.445), hand - x(0.012)); g.lineTo(x(0.445), hand + x(0.012)); g.lineTo(x(0.62), k * y(0.118) + swing * 0.35 + x(0.021)); g.lineTo(x(0.81), out + x(0.02)); g.closePath();
+  }
+  g.moveTo(x(1), 0); g.ellipse(x(0.94), 0, x(0.063), x(0.047), 0, 0, TAU);
+  g.fill('nonzero');
+}
+
+export function crowdAbove(canvas, { listen, calm }) {
+  const c = canvas.getContext('2d'), sheet = document.createElement('canvas'), s = sheet.getContext('2d');
+  const people = Array.from({ length: COUNT }, (_, i) => ({ ...away(i), vx: 0, vy: 0, go: 0, step: rnd(i, 8) * 9, pace: 0.8 + rnd(i, 6) * 0.4, tall: 0.92 + rnd(i, 12) * 0.16, coat: COATS[Math.floor(rnd(i, 10) * COATS.length)], hair: HAIR[Math.floor(rnd(i, 11) * HAIR.length)], skirt: rnd(i, 15) > 0.66 }));
+  let form = 0, before = null, since = 0, id = 0, last = 0, t = 40, want = 40, seen = false, fresh = true, zoom = 1, grain = null;
+
+  const floor = () => { // a little texture, so the ground is ground
+    const g = document.createElement('canvas'); g.width = g.height = 220; const k = g.getContext('2d'), d = k.createImageData(220, 220);
+    for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 11; }
+    k.putImageData(d, 0, 0); return c.createPattern(g, 'repeat');
+  };
+  const lift = (p, h) => [p[0] * (1 + h / 1700), p[1] * (1 + h / 1700)];
+  const tools = (tilt, pass) => {
+    const cs = Math.cos(tilt), sn = Math.sin(tilt), at = (x, y) => [x * cs - y * sn, x * sn + y * cs];
+    const poly = (g, p, color) => { g.fillStyle = color; g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.closePath(); g.fill(); };
+    const rect = (x, y, w, h) => [at(x, y), at(x + w, y), at(x + w, y + h), at(x, y + h)];
+    return {
+      flat(x, y, w, h, color, H = 0) { if (pass === (H ? 'top' : 'floor')) poly(c, rect(x, y, w, h).map((p) => lift(p, H)), color); },
+      disc(x, y, r, color) { if (pass === 'floor') { const p = at(x, y); c.fillStyle = color; c.beginPath(); c.arc(...p, r, 0, TAU); c.fill(); } },
+      ring(x, y, r, color, H) { if (pass === 'top') { const p = lift(at(x, y), H); c.strokeStyle = color; c.lineWidth = 1.3; c.beginPath(); c.arc(...p, r, 0, TAU); c.stroke(); } },
+      // A low platform people can stand on: drawn on the floor, so their shadows fall across it.
+      plinth(x, y, w, h, H, color) {
+        const base = rect(x, y, w, h);
+        if (pass === 'floor') poly(c, base, color);
+        if (pass === 'shade') { poly(s, base.map((p) => [p[0] + SX * H * 1.5, p[1] + SY * H * 1.5]), '#6d6c70'); s.globalCompositeOperation = 'source-over'; poly(s, base, '#fff'); s.globalCompositeOperation = 'darken'; }
+      },
+      box(x, y, w, h, H, color) {
+        const base = rect(x, y, w, h);
+        if (pass === 'shade') { const far = base.map((p) => [p[0] + SX * H * 1.5, p[1] + SY * H * 1.5]); base.forEach((p, i) => { const j = (i + 1) % 4; poly(s, [p, base[j], far[j], far[i]], '#6d6c70'); }); poly(s, far, '#6d6c70'); poly(s, base, '#6d6c70'); }
+        if (pass === 'top') { const top = base.map((p) => lift(p, H)); base.forEach((p, i) => { const j = (i + 1) % 4; poly(c, [p, base[j], top[j], top[i]], color); poly(c, [p, base[j], top[j], top[i]], 'rgba(18,14,12,0.38)'); }); poly(c, top, color); }
+      },
+    };
+  };
+  const shadow = (p, sit) => {
+    const L = (sit ? 34 : 78) * p.tall, turn = p.a - SUN;
+    s.save(); s.translate(p.x, p.y); s.rotate(SUN);
+    const f = s.createLinearGradient(0, 0, L, 0); f.addColorStop(0, '#58575c'); f.addColorStop(1, '#85848a'); s.fillStyle = f;
+    if (sit) { s.beginPath(); s.ellipse(L * 0.38, 0, L * 0.5, 7.2, 0, 0, TAU); s.fill(); s.beginPath(); s.ellipse(L * 0.98, 0, 5.4, 4.2, 0, 0, TAU); s.fill(); }
+    else figure(s, L, 0.62 + 0.38 * Math.abs(Math.cos(turn)), Math.sin(p.step) * p.go * Math.abs(Math.sin(turn)) + 0.12 * (1 - p.go), p.skirt);
+    s.restore();
+  };
+  const person = (p, to) => {
+    const sw = Math.sin(p.step) * 2.7 * p.go, z = p.tall;
+    c.save(); c.translate(p.x, p.y); c.scale(z, z); c.rotate(p.a);
+    if (!to.sit) { c.fillStyle = '#141210'; c.beginPath(); c.ellipse(sw + 0.8, -2.1, 2.7, 1.3, 0, 0, TAU); c.ellipse(-sw + 0.8, 2.1, 2.7, 1.3, 0, 0, TAU); c.fill(); }
+    c.restore(); const [x, y] = lift([p.x, p.y], 22); c.save(); c.translate(x, y); c.scale(z, z); c.rotate(p.a);
+    if (to.gift) { c.fillStyle = RED; c.fillRect(4.4, -4.2, 8.2, 8.4); }
+    c.fillStyle = p.coat; c.beginPath(); c.ellipse(0, 0, 3.3, 6.3, 0, 0, TAU); c.fill();
+    c.fillStyle = p.hair; c.beginPath(); c.ellipse(0.4, 0, 2.9, 2.6, 0, 0, TAU); c.fill(); c.restore();
+  };
+
+  const frame = (ms) => {
+    id = 0;
+    const dt = Math.max(0.001, Math.min(0.04, (ms - last) / 1000 || 0.016)); last = ms; since += dt; t += (want - t) * Math.min(1, dt * 3);
+    const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, 2), X = Math.round(w * d), Y = Math.round(h * d);
+    if (!w) return;
+    if (canvas.width !== X || canvas.height !== Y) { canvas.width = X; canvas.height = Y; const q = d > 1 ? 0.6 : 0.85; sheet.width = Math.round(X * q); sheet.height = Math.round(Y * q); grain = floor(); }
+    const F = FORMS[form], small = w < 810, tilt = F.tilt || 0;
+    zoom += ((F.zoom || 1) - zoom) * (calm || fresh ? 1 : Math.min(1, dt * 1.6));
+    const k = (small ? Math.min(w / 760, (h * 0.5) / 700) : Math.min((w * 0.68) / 960, (h * 0.94) / 770)) * zoom, ox = small ? w / 2 : w * 0.655, oy = small ? h * 0.27 : h * 0.49, q = sheet.width / w;
+    const world = () => { c.setTransform(d * k, 0, 0, d * k, d * ox, d * oy); };
+    c.setTransform(d, 0, 0, d, 0, 0); c.globalAlpha = 1; c.fillStyle = '#d9d6cf'; c.fillRect(0, 0, w, h); c.fillStyle = grain; c.fillRect(0, 0, w, h);
+    s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-over'; s.globalAlpha = 1; s.fillStyle = '#fff'; s.fillRect(0, 0, sheet.width, sheet.height);
+    s.setTransform(q * k, 0, 0, q * k, q * ox, q * oy); s.globalCompositeOperation = 'darken'; // overlapping shadows never get darker
+    const cs = Math.cos(tilt), sn = Math.sin(tilt);
+    let still = Math.abs(want - t) < 0.02 && since > 1.5;
+    const goals = people.map((p, i) => {
+      const o = F.place(i), to = o.walk ? { ...o, ...o.walk(calm ? 40 : t) } : { ...o };
+      if (!to.gone) { const { x, y } = to; to.x = x * cs - y * sn; to.y = x * sn + y * cs; to.a += tilt; }
+      const dx = to.x - p.x, dy = to.y - p.y, far = Math.hypot(dx, dy);
+      if (calm || fresh || (to.gone && p.gone) || (since > 4 && far > 330)) { p.x = to.x; p.y = to.y; p.a = to.a; p.vx = p.vy = 0; p.go = o.walk ? 1 : 0; }
+      else {
+        still = still && far < 1.5; const begin = Math.min(1, Math.max(0, since * 2 - rnd(i, 7) * 1.4)), top = Math.min((130 + far * 0.8) * p.pace, far * 3.4), ease = Math.min(1, dt * 5) * begin;
+        p.vx += ((dx / (far || 1)) * top - p.vx) * ease; p.vy += ((dy / (far || 1)) * top - p.vy) * ease; p.x += p.vx * dt; p.y += p.vy * dt;
+        const speed = Math.hypot(p.vx, p.vy); p.go = Math.min(1, speed / 15); p.step += Math.min(speed * 0.24, 11) * dt;
+        const aim = far > 20 || (o.walk && speed > 3) ? Math.atan2(p.vy, p.vx) : to.a, turn = wrap(aim - p.a + Math.PI, TAU) - Math.PI; p.a += turn * Math.min(1, dt * 6);
+      }
+      p.gone = to.gone && far < 60;
+      return to;
+    });
+    const come = calm || !before ? 1 : Math.max(0, Math.min(1, (since - 0.5) / 0.8)), leave = before && !calm ? Math.max(0, 1 - since / 0.6) : 0;
+    const sets = [leave && [before, leave], come && [F, come]].filter(Boolean);
+    world(); for (const [f, a] of sets) { c.globalAlpha = a; f.set(tools(f.tilt || 0, 'floor')); }
+    for (const [f, a] of sets) { s.globalAlpha = a; f.set(tools(f.tilt || 0, 'shade')); } s.globalAlpha = 1;
+    people.forEach((p, i) => !p.gone && shadow(p, goals[i].sit && p.go < 0.3));
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'multiply'; c.drawImage(sheet, 0, 0, X, Y); c.globalCompositeOperation = 'source-over';
+    world(); people.forEach((p, i) => !p.gone && goals[i].sit && person(p, goals[i]));
+    for (const [f, a] of sets) { c.globalAlpha = a; f.set(tools(f.tilt || 0, 'top')); } c.globalAlpha = 1;
+    people.forEach((p, i) => !p.gone && !goals[i].sit && person(p, goals[i]));
+    fresh = false;
+    if (seen && !calm && !still) ask(); // nothing moves unless the visitor does
+  };
+  const ask = () => { id ||= requestAnimationFrame(frame); };
+  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) ask(); }); io.observe(canvas);
+  listen(window, 'resize', ask);
+  return { go(n) { before = fresh ? null : FORMS[form]; form = n; since = 0; ask(); }, move(v) { want = v; if (!calm) ask(); }, stop() { io.disconnect(); cancelAnimationFrame(id); } };
+}

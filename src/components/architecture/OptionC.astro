@@ -1,0 +1,67 @@
+---
+// Option C, Interactive Service Directory. The index is the design: five names set as one block.
+// A rule runs from the chosen name to its details, so the two always read as one line.
+import Types from './Types.astro';
+import { heading, architecture } from '../../data/architecture.js';
+---
+<section class="ac" id="services" data-directory>
+  <h2 class="ar-heading">{heading}</h2>
+  <ul>
+    {architecture.map((s, i) => (
+      <li class={i === 0 ? 'on' : undefined}>
+        <h3 class="ar-title"><button type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`ac-${i}`}><span>{s.lines[0]}</span>{' '}<span>{s.lines[1]}</span></button></h3>
+        <div class="ac-more" id={`ac-${i}`}>
+          <div>
+            <p class="ar-text">{s.text}</p>
+            <Types text={s.types} />
+          </div>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+<script>
+  import { directory } from '../../scripts/architecture.js';
+  directory();
+</script>
+<style>
+  .ac { padding: 40px 0 200px; }
+  .ac h2 { font-size: clamp(40px, 4.45vw, 84px); line-height: 0.95; margin: 0 0 clamp(110px, 11.5vw, 220px) -0.04em; }
+  .ac ul { list-style: none; margin: 0; padding: 0; }
+  .ac h3 { font-size: clamp(36px, 4.45vw, 84px); line-height: 1.16; }
+  .ac button { text-align: left; }
+  .ac button span { display: inline; }
+  .ac .ar-text { font-size: clamp(18px, 1.4vw, 24px); }
+  .ac :global(.ar-types) { margin-top: 22px; }
+  @media (min-width: 1000px) {
+    :global(.js) .ac ul { position: relative; padding-bottom: 150px; }
+    :global(.js) .ac li { display: grid; grid-template-columns: auto minmax(24px, 1fr) 27.2%; align-items: start; position: relative; }
+    :global(.js) .ac button { cursor: pointer; margin-left: -0.04em; color: rgba(255, 255, 255, 0.4); transition: color 0.35s; }
+    :global(.js) .ac li.on button { color: #fff; }
+    :global(.js) .ac li::after { content: ''; grid-area: 1 / 2; height: 1px; margin: calc(clamp(36px, 4.45vw, 84px) * 0.62) 0 0 26px; background: #fff; transform: scaleX(0); transform-origin: 0 0; }
+    :global(.js) .ac li.on::after { transform: none; transition: transform 0.6s cubic-bezier(0.6, 0, 0.1, 1); }
+    :global(.js) .ac-more { position: absolute; z-index: 1; right: 0; top: calc(clamp(36px, 4.45vw, 84px) * 0.62); width: 27.2%; padding-top: 18px; border-top: 1px solid #fff; visibility: hidden; opacity: 0; }
+    :global(.js) .ac li.on .ac-more { visibility: visible; opacity: 1; transition: opacity 0.4s 0.28s; }
+  }
+  @media (min-width: 1000px) and (max-width: 1240px) { .ac h3 { font-size: 3.9vw; } }
+  @media (max-width: 999.98px) {
+    .ac { padding: 8px 0 120px; }
+    .ac h2 { font-size: min(16.2vw, 96px); line-height: 0.86; margin-bottom: 80px; }
+    .ac h3 { font-size: clamp(28px, 7.7vw, 52px); line-height: 1; }
+    .ac button span { display: block; }
+    .ac li { border-top: 1px solid rgba(255, 255, 255, 0.34); }
+    .ac li:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.34); }
+    .ac button { position: relative; width: 100%; padding: 20px 44px 22px 0; }
+    .ac button::before, .ac button::after { content: ''; position: absolute; right: 0; top: calc(20px + 0.5em); width: 17px; height: 1.5px; background: currentColor; }
+    .ac button::after { transform: rotate(90deg); transition: transform 0.45s cubic-bezier(0.6, 0, 0.1, 1); }
+    .ac li.on button::after { transform: none; }
+    .ac-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s cubic-bezier(0.6, 0, 0.1, 1); }
+    .ac-more > div { overflow: hidden; visibility: hidden; transition: visibility 0.5s; }
+    .ac li.on .ac-more, :global(html:not(.js)) .ac-more { grid-template-rows: 1fr; }
+    .ac li.on .ac-more > div, :global(html:not(.js)) .ac-more > div { visibility: visible; }
+    .ac-more .ar-text { padding-right: 24px; }
+    .ac-more :global(.ar-types) { margin: 18px 0 0; padding: 0 24px 40px 25%; font-size: 14.5px; }
+  }
+  @media (max-width: 999.98px) { :global(html:not(.js)) .ac button::before, :global(html:not(.js)) .ac button::after { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .ac *, .ac *::before, .ac *::after { transition: none !important; } }
+</style>

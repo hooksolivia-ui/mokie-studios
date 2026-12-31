@@ -1,0 +1,77 @@
+---
+// Option D, The Section. "Service Architecture", taken at its word: one building, cut open, with a
+// storey for each service. The floors run out of the model and become the lines the words stand on.
+import { Image } from 'astro:assets';
+import Types from './Types.astro';
+import { heading, architecture } from '../../data/architecture.js';
+import one from '../../assets/images/storey-1.jpg';
+import two from '../../assets/images/storey-2.jpg';
+import three from '../../assets/images/storey-3.jpg';
+import four from '../../assets/images/storey-4.jpg';
+import five from '../../assets/images/storey-5.jpg';
+const storeys = [
+  { src: one, focus: '74%', alt: 'Top floor: vessels on plinths and a walk-in room with a disc of light' },
+  { src: two, focus: '50%', alt: 'A long table set for dinner under a row of round lamps' },
+  { src: three, focus: '88%', alt: 'A small theatre: raked seats facing a red curtain and something still under its cloth' },
+  { src: four, focus: '48%', alt: 'An exhibition hall with a red archway between two stands' },
+  { src: five, focus: '40%', alt: 'Ground floor: a workroom with shelves of wrapped boxes and an open door' },
+];
+---
+<section class="ad" id="services" data-building>
+  <h2 class="ar-heading">{heading}</h2>
+  <div class="ad-roof" aria-hidden="true"></div>
+  {architecture.map((s, i) => (
+    <article class="ad-storey">
+      <div class="ad-copy">
+        <h3 class="ar-title">{s.title}</h3>
+        <p class="ar-text">{s.text}</p>
+        <Types text={s.types} />
+      </div>
+      <div class="ad-room">
+        <Image src={storeys[i].src} alt={`Conceptual model. ${storeys[i].alt}`} widths={[820, 1200, 1640]} sizes="(max-width: 809px) 170vw, 62vw" quality={84} loading="lazy" style={`object-position:${storeys[i].focus} 50%`} />
+      </div>
+    </article>
+  ))}
+</section>
+<script>
+  import { building } from '../../scripts/architecture.js';
+  building();
+</script>
+<style>
+  /* --w: how wide the building is. --t: how thick its floors and walls are, to the model's own scale. */
+  .ad { --w: 62vw; --t: calc(var(--w) * 0.0247); --cut: #cfccc6; --e: max(40px, calc(50vw - 884px)); width: 100vw; margin: 0 0 0 calc(50% - 50vw); padding: 24px 0 240px; overflow: clip; }
+  .ad h2 { width: var(--w); margin-left: auto; font-size: calc(var(--w) * 0.1118); line-height: 0.72; white-space: nowrap; padding-bottom: 0.012em; text-indent: -0.03em; }
+  .ad-roof { width: var(--w); height: var(--t); margin-left: auto; background: var(--cut); }
+  .ad-storey { display: grid; grid-template-columns: 1fr var(--w); position: relative; }
+  .ad-room { position: relative; overflow: hidden; }
+  .ad-room img { display: block; width: 100%; height: auto; }
+  .ad-room::after { content: ''; position: absolute; inset: 0; border: solid var(--cut); border-width: 0 var(--t) var(--t); }
+  .ad-copy { display: flex; flex-direction: column; margin-left: var(--e); padding: clamp(14px, 1.3vw, 26px) clamp(28px, 3.6vw, 72px) clamp(14px, 1.2vw, 24px) 0; margin-bottom: calc(var(--t) - 1px); border-bottom: 1px solid var(--cut); }
+  .ad h3 { font-size: clamp(25px, 2.36vw, 44px); line-height: 1.02; text-wrap: balance; }
+  .ad .ar-text { font-size: clamp(16px, 1.25vw, 23px); line-height: 1.3; margin-top: 0.75em; }
+  .ad :global(.ar-types) { font-size: clamp(13px, 0.96vw, 17px); line-height: 1.38; margin-top: auto; padding-top: 14px; }
+  /* The street the building stands on. */
+  .ad-storey:last-child .ad-copy { border-bottom: 0; }
+  .ad-storey:last-child::after { content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--t) - 1px); height: 1px; background: var(--cut); }
+  .ad.dark .ad-room img { filter: brightness(0.3) saturate(0.7); transition: filter 1.1s cubic-bezier(0.3, 0, 0.2, 1); }
+  .ad.dark .ad-storey.lit .ad-room img { filter: none; }
+  @media (max-width: 1099.98px) and (min-width: 810px) {
+    .ad { --w: 56vw; }
+    .ad-room { height: 100%; } .ad-room img { height: 100%; object-fit: cover; }
+    .ad .ar-text { font-size: 16px; } .ad :global(.ar-types) { font-size: 13.5px; }
+  }
+  @media (max-width: 809.98px) {
+    .ad { --w: 100vw; --t: 11px; --e: 24px; padding: 16px 0 120px; }
+    .ad h2 { font-size: 11.05vw; }
+    .ad-storey { display: flex; flex-direction: column-reverse; }
+    .ad-storey + .ad-storey .ad-room { border-top: var(--t) solid var(--cut); }
+    .ad-room { height: 66vw; }
+    .ad-room img { height: calc(100% + 7px); object-fit: cover; }
+    .ad-copy { margin: 0 24px; padding: 22px 0 60px; border: 0; }
+    .ad h3 { font-size: 30px; }
+    .ad .ar-text { font-size: 18px; margin-top: 14px; }
+    .ad :global(.ar-types) { font-size: 14.5px; line-height: 1.42; padding-top: 16px; }
+    .ad-storey:last-child::after { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ad.dark .ad-room img { transition: none; } }
+</style>
