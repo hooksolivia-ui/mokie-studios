@@ -19,7 +19,7 @@ export function onScroll(listen, fn) {
 
 const VERT = 'attribute vec2 p; varying vec2 uv; void main(){ uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }';
 const FRAG = `precision highp float;
-varying vec2 uv; uniform sampler2D tex; uniform vec2 res, img, spot; uniform float ridges, stage;
+varying vec2 uv; uniform sampler2D tex; uniform vec2 res, img, spot; uniform float ridges, stage, lamp;
 vec2 cover(vec2 p){
   float a = res.x / res.y, b = img.x / img.y;
   vec2 s = a > b ? vec2(1., b / a) : vec2(a / b, 1.);
@@ -51,7 +51,7 @@ void main(){
     float shade = mix(1.08, .62, smoothstep(-.35, 1., x)) * (1. - .4 * smoothstep(.86, 1., abs(x)));
     float d = (x + .62) / .13;
     vec2 v = (uv - spot) * vec2(res.x / res.y, 1.);
-    float light = exp(-dot(v, v) * (res.x > res.y ? 6.5 : 11.));
+    float light = exp(-dot(v, v) * (res.x > res.y ? 6.5 : 11.)) * lamp;
     col = (g * shade + exp(-d * d) * (g * .3 + .03)) * light;
   }
   if (drawn > 0. && real < 1.) { // Design: the same room as a line drawing
@@ -83,6 +83,7 @@ void main(){
 function lightRoom(el, { listen, calm }) {
   const canvas = el.querySelector('canvas');
   const stages = [...el.querySelectorAll('.pb-stage')];
+  const opening = [...el.querySelectorAll('.pb-head, .pb-intro')];
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
   if (!gl) return () => {}; // the words stay as a simple list
   const prog = gl.createProgram();
@@ -100,7 +101,7 @@ function lightRoom(el, { listen, calm }) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const u = Object.fromEntries(['res', 'img', 'spot', 'ridges', 'stage'].map((n) => [n, gl.getUniformLocation(prog, n)]));
+  const u = Object.fromEntries(['res', 'img', 'spot', 'ridges', 'stage', 'lamp'].map((n) => [n, gl.getUniformLocation(prog, n)]));
   el.classList.add('live');
 
   let ready = false;
@@ -108,13 +109,14 @@ function lightRoom(el, { listen, calm }) {
     const box = el.getBoundingClientRect();
     if (box.top > innerHeight || box.bottom < 0) return;
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    const along = clamp(-box.top / (box.height - h)) * 4;
+    const along = clamp(-box.top / (box.height - h)) * 5 - 1; // the introduction comes first, at -1
     const step = Math.min(3, Math.floor(along));
     const part = along - step;
     // Every stage holds, then hands over to the next.
     const move = step === 3 ? 0 : calm ? 0 : clamp((part - 0.52) / 0.48);
     const stage = step + move;
     stages.forEach((s, i) => s.style.setProperty('--on', (1 - smooth((Math.abs(stage - i) - 0.08) / 0.34)).toFixed(3)));
+    opening.forEach((o) => o.style.setProperty('--on', (1 - smooth((stage + 0.92) / 0.34)).toFixed(3)));
     if (!ready) return;
     const dpr = Math.min(devicePixelRatio || 1, 1.5);
     const W = Math.round(w * dpr), H = Math.round(h * dpr);
@@ -122,10 +124,11 @@ function lightRoom(el, { listen, calm }) {
     gl.uniform2f(u.res, W, H);
     gl.uniform2f(u.img, image.naturalWidth, image.naturalHeight);
     // The light searches as you scroll: right, left, then onto the centre.
-    const s = clamp((innerHeight - box.top) / (innerHeight + box.height / 8));
+    const s = clamp((innerHeight - box.top) / (innerHeight + box.height / 5));
     gl.uniform2f(u.spot, 0.52 + 0.3 * Math.cos(s * 5.2) * (1 - s * 0.7), 0.62 + 0.1 * Math.sin(s * 6));
     gl.uniform1f(u.ridges, Math.max(1, Math.round(w / (w < 810 ? 20 : 28))));
-    gl.uniform1f(u.stage, stage);
+    gl.uniform1f(u.stage, Math.max(0, stage));
+    gl.uniform1f(u.lamp, 0.4 + 0.6 * smooth(Math.min(1, stage + 1)));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const s = onScroll(listen, draw);

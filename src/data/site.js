@@ -70,21 +70,23 @@ export const servicesNote =
   '*Target budgets are for the total project. Every project is scoped individually.';
 
 // `image` is a file name from src/assets/images. `position` is optional.
+export const processIntro = 'A considered methodology guiding the entire project lifecycle.';
+
 export const process = [
   {
     title: 'Define.', image: 'process-01-brief.webp',
-    text: "Discovery into your brand's identity, market position and business objectives establishes a purposeful strategic direction for the experience.",
+    text: 'Brand discovery informs the project brief, aligning your identity, audience and business objectives.',
   },
   {
     title: 'Design.', image: 'blue-flower.webp',
-    text: 'The approved brief informs creative development, bringing your experience to life through visual renderings, detailed designs and a comprehensive production plan and budget.',
+    text: 'The approved brief takes shape through creative development, with visual concepts, a defined production scope and a detailed budget.',
   },
   {
     title: 'Deliver.', image: 'room-of-lights.jpg',
-    text: 'Your experience comes to life through full-service production, thoughtful craftsmanship and meticulous attention to detail.',
+    text: 'The vision leaves the page and enters the physical world, with every aspect of production and execution expertly managed.',
   },
   {
     title: 'Debrief.', image: 'evening-event.jpg',
-    text: 'A comprehensive post-experience report evaluates performance against your original business objectives, highlighting key metrics, commercial outcomes and measurable ROI.',
+    text: 'A comprehensive post-experience report reviews performance against the business objectives established at the outset, evaluating audience response, key metrics and attributable ROI.',
   },
 ];
