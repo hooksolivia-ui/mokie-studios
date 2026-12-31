@@ -62,7 +62,7 @@ export const services = [
   },
   {
     title: 'Gifting & Send-Outs',
-    text: 'PR boxes, executive gifts, client appreciation, welcome kits, and custom mailers. Relationship nurturing, product discovery, brand recognition. Target budget: $2k+*',
+    text: 'PR boxes, executive gifts, client appreciation, welcome kits, and custom mailers. Relationship nurturing, brand recognition. Target budget: $2k+*',
   },
 ];
 

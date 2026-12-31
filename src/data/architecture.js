@@ -3,8 +3,8 @@
 export const heading = 'Service Architecture';
 export const architecture = [
   {
-    title: 'Brand Activations', lines: ['Brand', 'Activations'],
-    text: 'Capture attention, encourage product discovery and give consumers new ways to engage with your brand.',
+    title: 'Experiential Marketing & Brand Activations', lines: ['Experiential Marketing', '& Brand Activations'],
+    text: 'Capture attention, encourage discovery and give consumers new ways to engage with your brand.',
     types: 'Pop-ups, retail takeovers, immersive installations, product sampling, experiential campaigns and branded environments.',
   },
   {
@@ -25,6 +25,6 @@ export const architecture = [
   {
     title: 'Custom Gifting & PR Kits', lines: ['Custom Gifting', '& PR Kits'],
     text: 'Extend your presence beyond the moment through thoughtfully designed physical experiences that foster recognition and lasting affinity.',
-    types: 'Corporate gifting, influencer mailers, press kits, custom packaging, branded merchandise and product discovery kits.',
+    types: 'Corporate gifting, mailers, press kits, custom packaging, branded merchandise and discovery kits.',
   },
 ];

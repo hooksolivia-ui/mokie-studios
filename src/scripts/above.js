@@ -20,8 +20,9 @@ const FORMS = [
   { zoom: 0.94, place(i) {
     if (i < 40) { const a = i * 2.39996 + 0.3, r = 172 + Math.pow(rnd(i, 2), 1.8) * 130, x = Math.cos(a) * r, y = Math.sin(a) * r * 0.96; return { x, y, a: face(x, y, 0, 0) + jit(i, 5, 0.2) }; }
     if (i < 46) { const a = [0.6, 1.0, 2.9, 3.2, 4.4, 5.3][i - 40], r = [70, 78, 92, 60, 40, 104][i - 40]; return { x: Math.cos(a) * r, y: Math.sin(a) * r, a: a + 2.4 }; }
-    if (i < 74) { const way = i % 2 ? 1 : -1; return { walk: stroll(i, (i % 2 ? 332 : -332) + jit(i, 2, 40), way) }; }
-    if (i < 84) { const n = i - 74, a = n * 1.33 + 0.2; return { walk: (t) => { const r = 520 - wrap(rnd(i) * 220 + t * 17, 220); return { x: Math.cos(a) * r, y: Math.sin(a) * r * 0.8, a: a + Math.PI }; } }; }
+    if (i < 74) { const way = i % 2 ? 1 : -1, walk = stroll(i, (i % 2 ? 332 : -332) + jit(i, 2, 40), way);
+      return { walk: way > 0 ? walk : (t) => { const p = walk(t); return { ...p, fade: Math.max(0, Math.min(1, (p.x + 240) / 110)) }; } }; } // clear of the title
+    if (i < 84) { const n = i - 74, a = n * 1.33 + 0.2; return { walk: (t) => { const r = 520 - wrap(rnd(i) * 220 + t * 17, 220); const x = Math.cos(a) * r, y = Math.sin(a) * r * 0.8; return { x, y, a: a + Math.PI, fade: y < -170 ? Math.max(0, Math.min(1, (x + 240) / 110)) : 1 }; } }; }
     return away(i);
   }, set(d) { d.disc(0, 0, 134, RED); } },
   // One table. Everyone has a place.
@@ -176,11 +177,11 @@ export function crowdAbove(canvas, { listen, calm }) {
     const sets = [leave && [before, leave], come && [F, come]].filter(Boolean);
     world(); for (const [f, a] of sets) { c.globalAlpha = a; f.set(tools(f.tilt || 0, 'floor')); }
     for (const [f, a] of sets) { s.globalAlpha = a; f.set(tools(f.tilt || 0, 'shade')); } s.globalAlpha = 1;
-    people.forEach((p, i) => !p.gone && shadow(p, goals[i].sit && p.go < 0.3));
+    people.forEach((p, i) => { if (p.gone) return; s.globalAlpha = goals[i].fade ?? 1; shadow(p, goals[i].sit && p.go < 0.3); }); s.globalAlpha = 1;
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'multiply'; c.drawImage(sheet, 0, 0, X, Y); c.globalCompositeOperation = 'source-over';
     world(); people.forEach((p, i) => !p.gone && goals[i].sit && person(p, goals[i]));
     for (const [f, a] of sets) { c.globalAlpha = a; f.set(tools(f.tilt || 0, 'top')); } c.globalAlpha = 1;
-    people.forEach((p, i) => !p.gone && !goals[i].sit && person(p, goals[i]));
+    people.forEach((p, i) => { if (p.gone || goals[i].sit) return; c.globalAlpha = goals[i].fade ?? 1; person(p, goals[i]); }); c.globalAlpha = 1;
     fresh = false;
     if (seen && !calm && !still) ask(); // nothing moves unless the visitor does
   };
