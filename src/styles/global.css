@@ -140,24 +140,27 @@ main { position: relative; display: flex; flex-direction: column; align-items: c
 .hero-top { text-transform: uppercase; text-wrap: balance; }
 .js .hero:not(.hero-ready) .hero-top { visibility: hidden; }
 /* Tall and narrow screens both keep the words clear of the bottom edge. */
-.hero-headline { font-size: clamp(48px, 5.3vw, 100px); line-height: 0.94; letter-spacing: -0.055em; max-width: 9.6em; margin-bottom: clamp(150px, 31vh, 380px); }
-.hero-statement { flex: none; width: 17.1em; display: flex; flex-direction: column; align-items: flex-start; gap: 30px; margin-bottom: clamp(80px, 16vh, 200px); }
-/* The main button: solid, with the same stage marks as Contact. They close in on hover. */
-.cta { position: relative; display: inline-block; margin-left: 9px; padding: 17px 24px 16px; background: #fff; color: #0e0e0e; font-size: 18px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; text-transform: none; white-space: nowrap; }
-.cta::before { content: ''; position: absolute; inset: -9px; pointer-events: none; transition: inset 0.35s cubic-bezier(0.16, 1, 0.3, 1); --m: linear-gradient(#fff, #fff); background: var(--m) 0 0 / 12px 1.5px, var(--m) 0 0 / 1.5px 12px, var(--m) 100% 0 / 12px 1.5px, var(--m) 100% 0 / 1.5px 12px, var(--m) 0 100% / 12px 1.5px, var(--m) 0 100% / 1.5px 12px, var(--m) 100% 100% / 12px 1.5px, var(--m) 100% 100% / 1.5px 12px; background-repeat: no-repeat; }
-.cta:hover::before { inset: -4px; }
-.cta:focus-visible { outline: 2px solid #fff; outline-offset: 12px; }
+/* The headline is a few sizes up from the statement, and sits higher. */
+.hero-headline { font-size: clamp(30px, 2.4vw, 42px); line-height: 0.98; letter-spacing: -0.045em; max-width: 14em; margin-bottom: clamp(190px, 38vh, 440px); }
+.hero-statement { flex: none; width: 17.1em; margin-bottom: clamp(96px, 14.5vh, 180px); }
+/* The whole bottom edge is the link: only words in the dark, until a warm light rises behind them. */
+.hero-action { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(84px, 13vh, 130px); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px; line-height: 1; letter-spacing: -0.04em; text-transform: uppercase; }
+.hero-action::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 190%; pointer-events: none; background: radial-gradient(ellipse 52% 100% at 50% 100%, rgba(255, 92, 12, 0.85), rgba(200, 34, 0, 0.42) 45%, transparent 100%); opacity: 0; transform: scaleY(0.35); transform-origin: 50% 100%; transition: opacity 0.6s, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+.hero-action:is(:hover, :focus-visible)::before { opacity: 1; transform: none; }
+.hero-action span { position: relative; }
+.hero-action:focus-visible { outline: 2px solid #fff; outline-offset: -6px; }
+.js .hero:not(.hero-ready) .hero-action { visibility: hidden; }
 .lettering-svg { display: block; width: 100%; height: auto; aspect-ratio: 5.64; }
 @media (max-width: 1199.98px) {
   .hero { min-height: 90vh; }
-  .hero-headline { font-size: clamp(38px, 4.7vw, 62px); }
 }
 @media (max-width: 809.98px) {
   .hero { height: 90vh; padding: 0 16px 10px; }
   .hero-content { gap: 12px; font-size: 18px; }
   .hero-top { flex-direction: column; align-items: flex-start; gap: 44px; }
-  .hero-headline { font-size: min(12.2vw, 72px); margin: 0; }
-  .hero-statement { max-width: 100%; margin-bottom: clamp(30px, 7vh, 70px); font-size: min(18px, 4.7vw); gap: 28px; }
+  .hero-headline { font-size: min(25px, 6.35vw); max-width: 100%; margin: 0; }
+  .hero-statement { max-width: 100%; margin-bottom: 92px; font-size: min(18px, 4.7vw); }
+  .hero-action { height: 92px; font-size: 18px; }
 }
 
 /* ---------- Home: content ---------- */

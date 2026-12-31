@@ -26,10 +26,10 @@ const { services: Services = ServicesCurrent, preview = false } = Astro.props;
         <p class="hero-headline">{hero.headline}</p>
         <div class="hero-statement">
           <p>{hero.statement}</p>
-          <a class="cta" href="/contact">{hero.action}</a>
         </div>
       </div>
     </div>
+    <a class="hero-action" href="/contact"><span>{hero.action}</span></a>
   </section>
 
   <div class="home">
