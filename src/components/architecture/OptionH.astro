@@ -1,0 +1,77 @@
+---
+// Option H, From Above. One dark floor with five events on it, each in its own pool of the hero's ember light.
+// Press a pool and it opens, the crowd walks over, and its words appear beneath it. There is no separate menu.
+import SectionHead from '../SectionHead.astro';
+import { heading, architecture } from '../../data/architecture.js';
+const { flip = false } = Astro.props; // option I: the service's name takes the headline's place, above the lights
+// The same words and punctuation, set one to a line: the commas are kept for reading aloud and copying.
+const list = (t) => t.split(/(, | and |\.$)/).filter(Boolean).reduce((a, x, i) => (i % 2 ? (a.at(-1).push(x), a) : [...a, [x]]), []);
+---
+<section class="ah" id="services" data-above data-flip={flip ? '' : undefined}>
+  <SectionHead title={heading} />
+  <div class="ah-floor">
+    <canvas aria-hidden="true"></canvas>
+    {architecture.map((s, i) => (
+      <div class:list={['ah-spot', i === 0 && 'on']}>
+        <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`ah-${i}`}>{s.lines.map((l, n) => <span>{n > 0 && ' '}{l}</span>)}</button>
+        <div class="ah-words" id={`ah-${i}`}>
+          <h3 class="ar-title">{s.lines.map((l, n) => <span>{n > 0 && ' '}{l}</span>)}</h3>
+          <p class="ar-text">{s.text}</p>
+          <p class="ar-types"><span class="ah-label">Project types:</span>{' '}{list(s.types).map(([a, b]) => <span class="ah-type">{a}<span class="ah-hush">{b}</span></span>)}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+<script>
+  import { above } from '../../scripts/architecture.js';
+  above();
+</script>
+<style>
+  .ah { position: relative; width: 100vw; margin: 0 0 140px calc(50% - 50vw); padding: 96px max(40px, calc(50vw - 884px)) 0; background: #000; }
+  .ah h3 { font-weight: 600; letter-spacing: -0.045em; line-height: 0.98; font-size: clamp(32px, 3.4vw, 64px); }
+  .ah h3 span { display: block; }
+  .ah .ar-text { font-size: clamp(18px, 1.4vw, 25px); line-height: 1.32; letter-spacing: -0.022em; text-wrap: pretty; }
+  .ah .ar-types { font-size: clamp(14px, 1vw, 18px); line-height: 1.5; letter-spacing: -0.012em; color: rgba(255, 255, 255, 0.62); }
+  .ah-label, .ah-type { display: block; }
+  .ah-label { color: #fff; }
+  .ah-type::first-letter { text-transform: uppercase; }
+  .ah-hush { font-size: 0; }
+  .ah canvas, .ah button { display: none; }
+  .ah-words { display: grid; gap: 24px; max-width: 680px; margin-top: 56px; }
+  .ah:global(.live) { overflow: clip; }
+  .ah:global(.live) .ah-floor { position: relative; margin: 0 min(-40px, calc(884px - 50vw)); }
+  .ah:global(.live) canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ah:global(.live) .ah-spot { position: absolute; top: 0; left: 0; }
+  .ah:global(.live) .ah-words { position: absolute; margin: 0; visibility: hidden; opacity: 0; }
+  .ah:global(.live) .ah-spot:global(.on) .ah-words { visibility: visible; opacity: 1; transition: opacity 0.6s 0.35s; }
+  .ah:global(.live) button { position: absolute; top: 0; left: 0; cursor: pointer; font-weight: 600; letter-spacing: -0.03em; color: rgba(255, 255, 255, 0.72); transition: color 0.3s, opacity 0.5s 0.2s; }
+  .ah:global(.live) .ah-spot:global(.on) button { opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+  .ah:global(.live) .ah-spot:global(.on) button:focus-visible { opacity: 1; color: transparent; }
+  @media (hover: hover) { .ah:global(.live) button:hover { color: #fff; } }
+  @media (min-width: 1000px) {
+    .ah:global(.live) .ah-floor { height: calc(100vh - 196px); height: calc(100svh - 196px); min-height: 600px; max-height: 980px; margin-top: 18px; }
+    .ah:global(.live) button { display: block; text-align: center; font-size: clamp(14px, 1.02vw, 18px); line-height: 1.16; }
+    .ah:global(.live) button { display: flex; flex-direction: column; justify-content: flex-start; align-items: center; }
+    .ah:global(.live) .ah-words { max-width: none; grid-template-columns: 5fr 4fr 2.2fr; gap: 0 6vw; padding: 20px 0 32px; }
+    .ah[data-flip]:global(.live) .ah-floor { height: calc(100vh - 150px); height: calc(100svh - 184px); min-height: 700px; margin-top: 0; }
+    .ah[data-flip] h3 { grid-column: 1 / -1; font-size: min(6.2vw, 116px); line-height: 0.94; letter-spacing: -0.055em; margin-left: -0.04em; }
+    .ah[data-flip]:global(.live) .ah-words { grid-template-columns: 4fr 5fr; gap: 26px 8vw; padding: 40px 0 0; }
+    .ah[data-flip] .ar-types { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; align-content: start; gap: 2px 24px; }
+    .ah[data-flip] .ah-label { grid-column: 1 / -1; }
+  }
+  @media (max-width: 999.98px) {
+    .ah { --edge: 24px; padding: 8px var(--edge) 0; margin-bottom: 90px; }
+      .ah:global(.live) .ah-floor { margin: 0 calc(var(--edge) * -1); }
+    .ah h3 { font-size: clamp(31px, 9vw, 52px); }
+    .ah .ar-text { font-size: 18px; }
+    .ah .ar-types { font-size: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 16px; line-height: 1.35; padding-bottom: 12px; }
+    .ah-label { grid-column: 1 / -1; }
+    .ah[data-flip] h3 { font-size: min(9.3vw, 76px); line-height: 0.96; letter-spacing: -0.055em; }
+    .ah[data-flip]:global(.live) .ah-words { padding-top: 24px; }
+    .ah:global(.live) .ah-spot { width: 100%; }
+    .ah:global(.live) .ah-words { left: var(--edge); right: var(--edge); }
+    .ah:global(.live) button { display: flex; flex-direction: column; justify-content: center; width: 100%; height: 96px; padding: 0 var(--edge) 0 calc(var(--edge) + 104px); text-align: left; font-size: 19px; line-height: 1.12; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ah * { transition: none !important; } }
+</style>
