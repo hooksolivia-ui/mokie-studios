@@ -69,6 +69,36 @@ const FORMS = [
   }, set(d) { for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) d.box(-32 + c * 22, -32 + r * 22, 20, 20, [16, 34, 16, 34, 52, 34, 16, 34, 16][r * 3 + c], K.hero); } },
 ];
 
+// The same five events composed for a wide, shallow room (about 1130 x 450) instead of an open floor.
+const STANDS = [-426, -142, 142, 426];
+const WIDE = [
+  { place(i) {
+    const o = FORMS[0].place(i);
+    if (i < 40) { const x = o.x * 1.3, y = o.y * 0.92; return { ...o, x, y, a: face(x, y, 0, 0) + jit(i, 5, 0.2) }; }
+    if (i < 46) return o;
+    if (i < 78) { const way = i % 2 ? 1 : -1; return { walk: stroll(i, (i % 2 ? 178 : -196) + jit(i, 2, 24), way) }; }
+    if (i < 92) { const n = i - 78, side = n % 2 ? 1 : -1, g = Math.floor(n / 4), cx = side * (430 + g * 34), cy = -110 + g * 78, a = n * 2.1, x = cx + Math.cos(a) * 19, y = cy + Math.sin(a) * 19; return { x, y, a: face(x, y, cx, cy) }; }
+    return away(i);
+  }, set: (d) => d.disc(0, 0, 134) },
+  { ...FORMS[1], zoom: 1.16, tilt: -0.045, place(i) {
+    if (i < 32) return FORMS[1].place(i);
+    if (i < 36) { const n = i - 32; return { walk: (t) => ({ x: Math.sin(t * 0.11 + n * 1.7) * 330, y: n % 2 ? 112 : -112, a: Math.cos(t * 0.11 + n * 1.7) > 0 ? 0 : Math.PI }) }; }
+    if (i < 46) { const n = i - 36, g = Math.floor(n / 3.4), a = n * 2.1, cx = [-440, 446, 250][g], cy = [-96, 84, -158][g], x = cx + Math.cos(a) * 19, y = cy + Math.sin(a) * 19; return { x, y, a: face(x, y, cx, cy) }; }
+    return away(i);
+  } },
+  { ...FORMS[2], tilt: -Math.PI / 2, shift: 22, zoom: 1.12 }, // seen from the side: stage on the left, everyone facing it
+  { place(i) {
+    if (i < 64) { const bx = STANDS[i % 4], k = Math.floor(i / 4); if (k < 1) return { x: bx + 4, y: -132, a: Math.PI / 2 };
+      const g = Math.floor((k - 1) / 3) % 5, cx = bx + [-66, 60, -8, -96, 92][g] + jit(i % 4 + g * 7, 4, 10), cy = [-66, -58, 0, 28, 22][g] + jit(i % 4 + g * 5, 5, 9), a = k * 2.1 + (i % 4), x = cx + Math.cos(a) * 17, y = cy + Math.sin(a) * 17; return { x, y, a: face(x, y, cx, cy) }; }
+    if (i < 98) { const way = i % 2 ? 1 : -1; return { walk: stroll(i, 142 + way * 26 + jit(i, 2, 20), way, 22) }; }
+    return away(i);
+  }, set(d) { STANDS.forEach((x, n) => { const hot = n === 1; d.flat(x - 122, -196, 244, 208, hot ? K.hero : K.carpet); d.box(x - 122, -200, 244, 4, 56, hot ? K.heroSoft : K.wall); d.box(x + 122, -200, 4, 128, 56, hot ? K.heroSoft : K.wall); d.box(x - 44, -112, 88, 14, 22, hot ? K.hotCounter : K.counter); }); } },
+  { ...FORMS[4], zoom: 1.05, place(i) {
+    const o = FORMS[4].place(i); if (!o.walk) return o;
+    const a = i * 2.39996; return { gift: true, walk: (t) => { const p = o.walk(t), x = p.x * 1.5; return { x, y: p.y, a: face(0, 0, x, p.y) }; } };
+  } },
+];
+
 const COATS = ['#120d0b', '#1d1815', '#120d0b', '#2c2420', '#b9a48d', '#5e5046', '#1c2024', '#120d0b', '#8a7462', '#3a2f28'];
 const HAIR = ['#141210', '#231a15', '#141210', '#3a2a20', '#141210', '#8a857d'];
 
@@ -97,15 +127,22 @@ function figure(g, L, w, s, skirt) {
   g.fill('nonzero');
 }
 
-export function crowdAbove(canvas, { listen, calm }) {
+export function crowdAbove(canvas, { listen, calm, wide = false }) {
   const c = canvas.getContext('2d'), sheet = document.createElement('canvas'), s = sheet.getContext('2d');
   const people = Array.from({ length: COUNT }, (_, i) => ({ ...away(i), vx: 0, vy: 0, go: 0, step: rnd(i, 8) * 9, pace: 0.8 + rnd(i, 6) * 0.4, tall: 0.92 + rnd(i, 12) * 0.16, coat: COATS[Math.floor(rnd(i, 10) * COATS.length)], hair: HAIR[Math.floor(rnd(i, 11) * HAIR.length)], skirt: rnd(i, 15) > 0.66 }));
-  let form = 0, before = null, since = 0, id = 0, last = 0, t = 40, want = 40, base = 40, extra = 0, mouse = null, view = null, seen = false, fresh = true, zoom = 1, grain = null;
+  let form = 0, before = null, since = 0, id = 0, last = 0, t = 40, want = 40, base = 40, extra = 0, mouse = null, view = null, seen = false, fresh = true, zoom = 1; const ground = document.createElement('canvas');
 
-  const floor = () => { // a little texture, so the ground is ground
-    const g = document.createElement('canvas'); g.width = g.height = 220; const k = g.getContext('2d'), d = k.createImageData(220, 220);
-    for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 26; }
-    k.putImageData(d, 0, 0); return c.createPattern(g, 'repeat');
+  // The lit ground never changes, so it is painted once for each size: the lamp, then a little texture.
+  const paint = (w, h, d) => {
+    ground.width = canvas.width; ground.height = canvas.height;
+    const g = ground.getContext('2d'), small = !wide && w < 810, n = document.createElement('canvas'); n.width = n.height = 220;
+    const k = n.getContext('2d'), px = k.createImageData(220, 220);
+    for (let i = 0; i < px.data.length; i += 4) { px.data[i] = px.data[i + 1] = px.data[i + 2] = Math.random() * 255; px.data[i + 3] = 26; }
+    k.putImageData(px, 0, 0);
+    g.scale(d, d); g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+    const lamp = g.createRadialGradient(-0.06, -0.08, 0, 0, 0, 1); K.lamp.forEach(([a, v]) => lamp.addColorStop(a, v));
+    g.save(); g.translate(wide || small ? w / 2 : w * 0.705, h / 2); g.scale(wide ? w * 0.66 : small ? w * 0.7 : w * 0.42, wide ? h * 0.98 : small ? h * 0.5 : h * 0.53); g.fillStyle = lamp; g.fillRect(-1, -1, 2, 2); g.restore();
+    g.globalCompositeOperation = 'overlay'; g.fillStyle = g.createPattern(n, 'repeat'); g.fillRect(0, 0, w, h);
   };
   const lift = (p, h) => [p[0] * (1 + h / 1700), p[1] * (1 + h / 1700)];
   const tools = (tilt, pass) => {
@@ -136,10 +173,11 @@ export function crowdAbove(canvas, { listen, calm }) {
       },
     };
   };
+  const inks = {}, ink = (L) => { const f = s.createLinearGradient(0, 0, L, 0); f.addColorStop(0, K.near); f.addColorStop(1, K.far); return f; };
   const shadow = (p, sit) => {
     const L = (sit ? 34 : 78) * p.tall, turn = p.a - SUN;
     s.save(); s.translate(p.x, p.y); s.rotate(SUN);
-    const f = s.createLinearGradient(0, 0, L, 0); f.addColorStop(0, K.near); f.addColorStop(1, K.far); s.fillStyle = f;
+    s.fillStyle = inks[L] ||= ink(L);
     if (sit) { s.beginPath(); s.ellipse(L * 0.38, 0, L * 0.5, 7.2, 0, 0, TAU); s.fill(); s.beginPath(); s.ellipse(L * 0.98, 0, 5.4, 4.2, 0, 0, TAU); s.fill(); }
     else figure(s, L, 0.62 + 0.38 * Math.abs(Math.cos(turn)), Math.sin(p.step) * p.go * Math.abs(Math.sin(turn)) + 0.12 * (1 - p.go), p.skirt);
     s.restore();
@@ -161,16 +199,13 @@ export function crowdAbove(canvas, { listen, calm }) {
     const dt = Math.max(0.001, Math.min(0.04, (ms - last) / 1000 || 0.016)); last = ms; since += dt; t += (want - t) * Math.min(1, dt * 3);
     const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, 2), X = Math.round(w * d), Y = Math.round(h * d);
     if (!w) return;
-    if (canvas.width !== X || canvas.height !== Y) { canvas.width = X; canvas.height = Y; const q = d > 1 ? 0.6 : 0.85; sheet.width = Math.round(X * q); sheet.height = Math.round(Y * q); grain = floor(); }
-    const F = FORMS[form], small = w < 810, tilt = F.tilt || 0;
+    if (canvas.width !== X || canvas.height !== Y) { canvas.width = X; canvas.height = Y; const q = d > 1 ? 0.6 : 0.85; sheet.width = Math.round(X * q); sheet.height = Math.round(Y * q); paint(w, h, d); }
+    const F = (wide ? WIDE : FORMS)[form], small = !wide && w < 810, tilt = F.tilt || 0;
     zoom += ((F.zoom || 1) - zoom) * (calm || fresh ? 1 : Math.min(1, dt * 1.6));
-    const k = (small ? Math.min(w / 760, (h * 1.0) / 740) : Math.min((w * 0.555) / 960, (h * 0.9) / 770)) * zoom, ox = small ? w / 2 : w * 0.705, oy = small ? h * 0.5 : h * 0.5, q = sheet.width / w;
+    const k = (wide ? Math.max(w / 1150, h / 455) : small ? Math.min(w / 760, (h * 1.0) / 740) : Math.min((w * 0.555) / 960, (h * 0.9) / 770)) * zoom, ox = wide ? w / 2 + (F.shift || 0) * k : small ? w / 2 : w * 0.705, oy = wide ? h / 2 : small ? h * 0.5 : h * 0.5, q = sheet.width / w;
     view = { k, ox, oy };
     const world = () => { c.setTransform(d * k, 0, 0, d * k, d * ox, d * oy); };
-    c.setTransform(d, 0, 0, d, 0, 0); c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
-    const RX = small ? w * 0.7 : w * 0.42, RY = small ? h * 0.5 : h * 0.53, lamp = c.createRadialGradient(-0.06, -0.08, 0, 0, 0, 1);
-    K.lamp.forEach(([a, v]) => lamp.addColorStop(a, v));
-    c.save(); c.translate(ox, oy); c.scale(RX, RY); c.fillStyle = lamp; c.fillRect(-1, -1, 2, 2); c.restore(); c.globalCompositeOperation = 'overlay'; c.fillStyle = grain; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over';
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.drawImage(ground, 0, 0);
     s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-over'; s.globalAlpha = 1; s.fillStyle = '#fff'; s.fillRect(0, 0, sheet.width, sheet.height);
     s.setTransform(q * k, 0, 0, q * k, q * ox, q * oy); s.globalCompositeOperation = 'darken'; // overlapping shadows never get darker
     const cs = Math.cos(tilt), sn = Math.sin(tilt);
@@ -183,9 +218,9 @@ export function crowdAbove(canvas, { listen, calm }) {
         if (m < WAY) { const out = WAY * (0.62 + (0.38 * m) / WAY); to.x = mouse.x + (mx / m) * out; to.y = mouse.y + (my / m) * out; }
       }
       const dx = to.x - p.x, dy = to.y - p.y, far = Math.hypot(dx, dy);
-      if (calm || fresh || (to.gone && p.gone) || (since > 4 && far > 330)) { p.x = to.x; p.y = to.y; p.a = to.a; p.vx = p.vy = 0; p.go = o.walk ? 1 : 0; }
+      if (calm || fresh || (to.gone && p.gone) || ((!before || since > 4) && far > 330)) { p.x = to.x; p.y = to.y; p.a = to.a; p.vx = p.vy = 0; p.go = o.walk ? 1 : 0; }
       else {
-        still = still && far < 1.5; const begin = Math.min(1, Math.max(0, since * 2 - rnd(i, 7) * 1.4)), top = Math.min((130 + far * 0.8) * p.pace, far * 3.4), ease = Math.min(1, dt * 5) * begin;
+        still = still && far < 1.5; const begin = Math.min(1, Math.max(0, since * 2 - rnd(i, 7) * 1.4)), top = Math.min((130 + far * 0.8) * p.pace, far * 3.4 + 7), ease = Math.min(1, dt * 5) * begin;
         p.vx += ((dx / (far || 1)) * top - p.vx) * ease; p.vy += ((dy / (far || 1)) * top - p.vy) * ease; p.x += p.vx * dt; p.y += p.vy * dt;
         const speed = Math.hypot(p.vx, p.vy); p.go = Math.min(1, speed / 15); p.step += Math.min(speed * 0.24, 11) * dt;
         const aim = far > 20 || (o.walk && speed > 3) ? Math.atan2(p.vy, p.vx) : to.a, turn = wrap(aim - p.a + Math.PI, TAU) - Math.PI; p.a += turn * Math.min(1, dt * 6);
@@ -208,7 +243,7 @@ export function crowdAbove(canvas, { listen, calm }) {
   const ask = () => { id ||= requestAnimationFrame(frame); };
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) ask(); }); io.observe(canvas);
   listen(window, 'resize', ask);
-  return { go(n) { before = fresh ? null : FORMS[form]; form = n; since = 0; ask(); }, move(v) { base = v; want = base + extra; if (!calm) ask(); },
+  return { go(n) { before = fresh ? null : (wide ? WIDE : FORMS)[form]; form = n; since = 0; ask(); }, move(v) { base = v; want = base + extra; if (!calm) ask(); },
     // Moving the mouse sets everyone walking; holding it still lets them settle.
     point(x, y, travelled) {
       if (calm || !view) return;
