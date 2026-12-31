@@ -141,7 +141,7 @@ main { position: relative; display: flex; flex-direction: column; align-items: c
 .js .hero:not(.hero-ready) .hero-top { visibility: hidden; }
 .hero-statement { display: flex; flex-direction: column; gap: 5px; }
 .hero-lines { margin-bottom: clamp(130px, 26vh, 300px); }
-.hero-statement { width: 25%; min-width: 312px; margin-bottom: calc(clamp(48px, 9.8vh, 110px) + 9px); }
+.hero-statement { flex: none; width: 17.1em; margin-bottom: calc(clamp(48px, 9.8vh, 110px) + 9px + 1em); }
 .lettering-svg { display: block; width: 100%; height: auto; aspect-ratio: 5.64; }
 @media (max-width: 1199.98px) {
   .hero { min-height: 90vh; }
@@ -152,7 +152,7 @@ main { position: relative; display: flex; flex-direction: column; align-items: c
   .hero-content { gap: 12px; font-size: 18px; }
   .hero-top { flex-direction: column; align-items: flex-start; gap: 56px; }
   .hero-lines { width: 100%; margin: 0; font-size: 18px; text-align: right; }
-  .hero-statement { width: 270px; min-width: 0; margin-bottom: 57px; }
+  .hero-statement { width: 17.1em; max-width: 100%; margin-bottom: calc(57px + 1em); font-size: min(18px, 4.7vw); }
 }
 
 /* ---------- Home: content ---------- */
