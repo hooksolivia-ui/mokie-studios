@@ -69,36 +69,6 @@ const FORMS = [
   }, set(d) { for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) d.box(-32 + c * 22, -32 + r * 22, 20, 20, [16, 34, 16, 34, 52, 34, 16, 34, 16][r * 3 + c], K.hero); } },
 ];
 
-// The same five events composed for a wide, shallow room (about 1130 x 450) instead of an open floor.
-const STANDS = [-426, -142, 142, 426];
-const WIDE = [
-  { place(i) {
-    const o = FORMS[0].place(i);
-    if (i < 40) { const x = o.x * 1.3, y = o.y * 0.92; return { ...o, x, y, a: face(x, y, 0, 0) + jit(i, 5, 0.2) }; }
-    if (i < 46) return o;
-    if (i < 78) { const way = i % 2 ? 1 : -1; return { walk: stroll(i, (i % 2 ? 178 : -196) + jit(i, 2, 24), way) }; }
-    if (i < 92) { const n = i - 78, side = n % 2 ? 1 : -1, g = Math.floor(n / 4), cx = side * (430 + g * 34), cy = -110 + g * 78, a = n * 2.1, x = cx + Math.cos(a) * 19, y = cy + Math.sin(a) * 19; return { x, y, a: face(x, y, cx, cy) }; }
-    return away(i);
-  }, set: (d) => d.disc(0, 0, 134) },
-  { ...FORMS[1], zoom: 1.16, tilt: -0.045, place(i) {
-    if (i < 32) return FORMS[1].place(i);
-    if (i < 36) { const n = i - 32; return { walk: (t) => ({ x: Math.sin(t * 0.11 + n * 1.7) * 330, y: n % 2 ? 112 : -112, a: Math.cos(t * 0.11 + n * 1.7) > 0 ? 0 : Math.PI }) }; }
-    if (i < 46) { const n = i - 36, g = Math.floor(n / 3.4), a = n * 2.1, cx = [-440, 446, 250][g], cy = [-96, 84, -158][g], x = cx + Math.cos(a) * 19, y = cy + Math.sin(a) * 19; return { x, y, a: face(x, y, cx, cy) }; }
-    return away(i);
-  } },
-  { ...FORMS[2], tilt: -Math.PI / 2, shift: 22, zoom: 1.12 }, // seen from the side: stage on the left, everyone facing it
-  { place(i) {
-    if (i < 64) { const bx = STANDS[i % 4], k = Math.floor(i / 4); if (k < 1) return { x: bx + 4, y: -132, a: Math.PI / 2 };
-      const g = Math.floor((k - 1) / 3) % 5, cx = bx + [-66, 60, -8, -96, 92][g] + jit(i % 4 + g * 7, 4, 10), cy = [-66, -58, 0, 28, 22][g] + jit(i % 4 + g * 5, 5, 9), a = k * 2.1 + (i % 4), x = cx + Math.cos(a) * 17, y = cy + Math.sin(a) * 17; return { x, y, a: face(x, y, cx, cy) }; }
-    if (i < 98) { const way = i % 2 ? 1 : -1; return { walk: stroll(i, 142 + way * 26 + jit(i, 2, 20), way, 22) }; }
-    return away(i);
-  }, set(d) { STANDS.forEach((x, n) => { const hot = n === 1; d.flat(x - 122, -196, 244, 208, hot ? K.hero : K.carpet); d.box(x - 122, -200, 244, 4, 56, hot ? K.heroSoft : K.wall); d.box(x + 122, -200, 4, 128, 56, hot ? K.heroSoft : K.wall); d.box(x - 44, -112, 88, 14, 22, hot ? K.hotCounter : K.counter); }); } },
-  { ...FORMS[4], zoom: 1.05, place(i) {
-    const o = FORMS[4].place(i); if (!o.walk) return o;
-    const a = i * 2.39996; return { gift: true, walk: (t) => { const p = o.walk(t), x = p.x * 1.5; return { x, y: p.y, a: face(0, 0, x, p.y) }; } };
-  } },
-];
-
 const COATS = ['#120d0b', '#1d1815', '#120d0b', '#2c2420', '#b9a48d', '#5e5046', '#1c2024', '#120d0b', '#8a7462', '#3a2f28'];
 const HAIR = ['#141210', '#231a15', '#141210', '#3a2a20', '#141210', '#8a857d'];
 
@@ -127,7 +97,7 @@ function figure(g, L, w, s, skirt) {
   g.fill('nonzero');
 }
 
-export function crowdAbove(canvas, { listen, calm, wide = false }) {
+export function crowdAbove(canvas, { listen, calm }) {
   const c = canvas.getContext('2d'), sheet = document.createElement('canvas'), s = sheet.getContext('2d');
   const people = Array.from({ length: COUNT }, (_, i) => ({ ...away(i), vx: 0, vy: 0, go: 0, step: rnd(i, 8) * 9, pace: 0.8 + rnd(i, 6) * 0.4, tall: 0.92 + rnd(i, 12) * 0.16, coat: COATS[Math.floor(rnd(i, 10) * COATS.length)], hair: HAIR[Math.floor(rnd(i, 11) * HAIR.length)], skirt: rnd(i, 15) > 0.66 }));
   let form = 0, before = null, since = 0, id = 0, last = 0, t = 40, want = 40, base = 40, extra = 0, mouse = null, view = null, seen = false, fresh = true, zoom = 1; const ground = document.createElement('canvas');
@@ -135,13 +105,13 @@ export function crowdAbove(canvas, { listen, calm, wide = false }) {
   // The lit ground never changes, so it is painted once for each size: the lamp, then a little texture.
   const paint = (w, h, d) => {
     ground.width = canvas.width; ground.height = canvas.height;
-    const g = ground.getContext('2d'), small = !wide && w < 810, n = document.createElement('canvas'); n.width = n.height = 220;
+    const g = ground.getContext('2d'), small = w < 810, n = document.createElement('canvas'); n.width = n.height = 220;
     const k = n.getContext('2d'), px = k.createImageData(220, 220);
     for (let i = 0; i < px.data.length; i += 4) { px.data[i] = px.data[i + 1] = px.data[i + 2] = Math.random() * 255; px.data[i + 3] = 26; }
     k.putImageData(px, 0, 0);
     g.scale(d, d); g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
     const lamp = g.createRadialGradient(-0.06, -0.08, 0, 0, 0, 1); K.lamp.forEach(([a, v]) => lamp.addColorStop(a, v));
-    g.save(); g.translate(wide || small ? w / 2 : w * 0.705, h / 2); g.scale(wide ? w * 0.66 : small ? w * 0.7 : w * 0.42, wide ? h * 0.98 : small ? h * 0.5 : h * 0.53); g.fillStyle = lamp; g.fillRect(-1, -1, 2, 2); g.restore();
+    g.save(); g.translate(small ? w / 2 : w * 0.67, h / 2); g.scale(small ? w * 0.62 : w * 0.37, small ? h * 0.52 : h * 0.54); g.fillStyle = lamp; g.fillRect(-1, -1, 2, 2); g.restore();
     g.globalCompositeOperation = 'overlay'; g.fillStyle = g.createPattern(n, 'repeat'); g.fillRect(0, 0, w, h);
   };
   const lift = (p, h) => [p[0] * (1 + h / 1700), p[1] * (1 + h / 1700)];
@@ -200,9 +170,9 @@ export function crowdAbove(canvas, { listen, calm, wide = false }) {
     const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, 2), X = Math.round(w * d), Y = Math.round(h * d);
     if (!w) return;
     if (canvas.width !== X || canvas.height !== Y) { canvas.width = X; canvas.height = Y; const q = d > 1 ? 0.6 : 0.85; sheet.width = Math.round(X * q); sheet.height = Math.round(Y * q); paint(w, h, d); }
-    const F = (wide ? WIDE : FORMS)[form], small = !wide && w < 810, tilt = F.tilt || 0;
+    const F = FORMS[form], small = w < 810, tilt = F.tilt || 0;
     zoom += ((F.zoom || 1) - zoom) * (calm || fresh ? 1 : Math.min(1, dt * 1.6));
-    const k = (wide ? Math.max(w / 1150, h / 455) : small ? Math.min(w / 760, (h * 1.0) / 740) : Math.min((w * 0.555) / 960, (h * 0.9) / 770)) * zoom, ox = wide ? w / 2 + (F.shift || 0) * k : small ? w / 2 : w * 0.705, oy = wide ? h / 2 : small ? h * 0.5 : h * 0.5, q = sheet.width / w;
+    const k = (small ? Math.min(w / 1010, h / 700) : Math.min((w * 0.6) / 960, (h * 0.96) / 770)) * zoom, ox = small ? w / 2 : w * 0.67, oy = h / 2, q = sheet.width / w;
     view = { k, ox, oy };
     const world = () => { c.setTransform(d * k, 0, 0, d * k, d * ox, d * oy); };
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.drawImage(ground, 0, 0);
@@ -243,7 +213,7 @@ export function crowdAbove(canvas, { listen, calm, wide = false }) {
   const ask = () => { id ||= requestAnimationFrame(frame); };
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) ask(); }); io.observe(canvas);
   listen(window, 'resize', ask);
-  return { go(n) { before = fresh ? null : (wide ? WIDE : FORMS)[form]; form = n; since = 0; ask(); }, move(v) { base = v; want = base + extra; if (!calm) ask(); },
+  return { go(n) { before = fresh ? null : FORMS[form]; form = n; since = 0; ask(); }, move(v) { base = v; want = base + extra; if (!calm) ask(); },
     // Moving the mouse sets everyone walking; holding it still lets them settle.
     point(x, y, travelled) {
       if (calm || !view) return;

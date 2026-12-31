@@ -1,0 +1,71 @@
+---
+// Option G, From Above. One crowd seen from overhead, in an open pool of the hero's ember light that melts
+// into the page. One service is on show at a time; the five names stand evenly along the foot to choose from.
+import Types from './Types.astro';
+import { heading, architecture } from '../../data/architecture.js';
+---
+<section class="ag" id="services" data-above>
+  <h2 class="ar-heading">{heading}</h2>
+  <div class="ag-scene"><canvas aria-hidden="true"></canvas></div>
+  <div class="ag-show" aria-live="polite">
+    {architecture.map((s, i) => (
+      <div class:list={['ag-one', i === 0 && 'on']}>
+        <h3 class="ar-title">{s.lines.map((l, n) => <span>{n > 0 && ' '}{l}</span>)}</h3>
+        <p class="ar-text">{s.text}</p>
+        <Types text={s.types} />
+      </div>
+    ))}
+  </div>
+  <ul class="ag-names" aria-label="Services">
+    {architecture.map((s, i) => <li><button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{s.lines.map((l, n) => <span>{n > 0 && ' '}{l}</span>)}</button></li>)}
+  </ul>
+</section>
+<script>
+  import { above } from '../../scripts/architecture.js';
+  above();
+</script>
+<style>
+  /* Beyond the light there is nothing: whoever walks out of the pool is gone. */
+  .ag { --pool: radial-gradient(37% 54% at 67% 50%, #000 80%, transparent 97%); --e: max(40px, calc(50vw - 884px)); position: relative; width: 100vw; margin: 0 0 160px calc(50% - 50vw); padding: 112px var(--e) 0; background: #000; }
+  .ag h2 { font-size: clamp(40px, 4.45vw, 84px); line-height: 0.95; margin-left: -0.04em; }
+  .ag h3 { font-size: clamp(32px, 2.9vw, 56px); }
+  .ag .ar-text { margin-top: 22px; font-size: clamp(18px, 1.4vw, 25px); line-height: 1.28; }
+  .ag :global(.ar-types) { margin-top: 18px; color: rgba(255, 255, 255, 0.66); }
+  .ag-one { max-width: 640px; margin-top: 72px; }
+  .ag-scene, .ag-names { display: none; }
+  .ag-names { list-style: none; margin: 0; padding: 0; }
+  .ag canvas { display: block; width: 100%; height: 100%; -webkit-mask: var(--pool); mask: var(--pool); }
+  .ag:global(.live) .ag-scene { display: block; cursor: pointer; }
+  .ag:global(.live) .ag-one { margin: 0; visibility: hidden; opacity: 0; }
+  .ag:global(.live) .ag-one:global(.on) { visibility: visible; opacity: 1; transition: opacity 0.55s 0.15s; }
+  .ag-names button { width: 100%; height: 100%; text-align: left; cursor: pointer; font-weight: 600; letter-spacing: -0.03em; color: rgba(255, 255, 255, 0.58); transition: color 0.3s; }
+  .ag-names button[aria-pressed='true'] { color: #fff; }
+  @media (hover: hover) { .ag-names button:hover { color: #fff; } }
+  .ag-names li { position: relative; border-top: 1px solid rgba(255, 255, 255, 0.28); }
+  @media (min-width: 810px) {
+    .ag:global(.live) { --foot: 124px; height: 100vh; height: 100svh; min-height: 680px; max-height: 1240px; }
+    .ag:global(.live) .ag-scene { position: absolute; inset: 0 0 var(--foot); -webkit-mask: linear-gradient(90deg, transparent 29%, #000 46%); mask: linear-gradient(90deg, transparent 29%, #000 46%); }
+    .ag:global(.live) h2 { position: relative; z-index: 1; pointer-events: none; }
+    .ag:global(.live) .ag-show { position: absolute; left: var(--e); bottom: calc(var(--foot) + 52px); width: 31vw; max-width: 560px; display: grid; align-items: end; pointer-events: none; }
+    .ag:global(.live) .ag-one { grid-area: 1 / 1; }
+    .ag:global(.live) .ag-names { position: absolute; left: var(--e); right: var(--e); bottom: 0; height: var(--foot); display: grid; grid-template-columns: repeat(5, 1fr); column-gap: 20px; }
+    .ag-names button { display: flex; flex-direction: column; justify-content: flex-start; padding: 18px 0 0; font-size: clamp(15px, 1.3vw, 23px); line-height: 1.16; }
+    .ag-names button span { display: block; }
+    /* The chosen name's rule is lit. */
+    .ag-names li::before { content: ''; position: absolute; top: -2px; left: 0; right: 0; height: 3px; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform 0.6s cubic-bezier(0.6, 0, 0.1, 1); }
+    .ag-names li:has([aria-pressed='true'])::before { transform: none; }
+  }
+  @media (max-width: 809.98px) {
+    .ag { --pool: radial-gradient(62% 52% at 50% 50%, #000 80%, transparent 97%); --e: 24px; margin-bottom: 100px; padding-top: 0; }
+    .ag h2 { font-size: 16.2vw; line-height: 0.86; padding: 8px 0 12px; }
+    .ag h3 { font-size: clamp(30px, 8.6vw, 48px); }
+    .ag .ar-text { margin-top: 14px; font-size: 18px; }
+    .ag :global(.ar-types) { margin-top: 12px; font-size: 14.5px; }
+    .ag:global(.live) .ag-scene { height: min(39svh, 96vw); margin: 0 calc(var(--e) * -1); }
+    .ag:global(.live) .ag-show { display: grid; padding: 10px 0 24px; }
+    .ag:global(.live) .ag-one { grid-area: 1 / 1; }
+    .ag:global(.live) .ag-names { display: block; border-bottom: 1px solid rgba(255, 255, 255, 0.28); }
+    .ag-names button { padding: 12px 0; font-size: 17px; line-height: 1.2; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ag *, .ag *::before { transition: none !important; } }
+</style>
