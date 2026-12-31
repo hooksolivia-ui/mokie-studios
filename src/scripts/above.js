@@ -219,7 +219,7 @@ export function crowdAbove(canvas, { listen, calm, plan }) {
       s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-over'; s.globalAlpha = 1; s.fillStyle = '#fff'; s.fillRect(0, 0, sheet.width, sheet.height);
       s.globalCompositeOperation = 'darken'; // overlapping shadows never get darker
       // Nobody shows outside their light.
-      const show = list.map((n) => { const o = spots[n], a = casts[n]; return a.people.map((p, i) => (p.gone ? 0 : (a.goals[i].fade ?? 1) * Math.max(0, Math.min(1, (0.96 - Math.hypot((p.x * o.k) / o.rx, (p.y * o.k) / o.ry)) * 6)))); });
+      const show = list.map((n) => { const o = spots[n], a = casts[n]; return a.people.map((p, i) => (p.gone ? 0 : (a.goals[i].fade ?? 1) * Math.max(0, Math.min(1, (0.96 - Math.hypot((p.x * o.k) / o.rx, (p.y * o.k) / o.ry)) * 6)) * (o.keep ? Math.max(0, Math.min(1, Math.max(o.x + p.x * o.k - o.keep.right, o.y + p.y * o.k - o.keep.bottom) / 40)) * Math.max(0, Math.min(1, Math.max(o.keep.next[0] - o.x - p.x * o.k, Math.abs(o.y + p.y * o.k - o.keep.next[1] + 22) - 44) / 24)) : 1))); });
       const sets = (pass, use) => list.forEach((n) => { use(spots[n]); FORMS[n].set(tools(FORMS[n].tilt || 0, pass)); });
       const each = (use, g, fn) => { list.forEach((n, m) => { use(spots[n]); casts[n].people.forEach((p, i) => { if (show[m][i]) { g.globalAlpha = show[m][i]; fn(p, casts[n].goals[i]); } }); }); g.globalAlpha = 1; };
       sets('floor', world); sets('shade', under);

@@ -31,20 +31,27 @@ export const building = () => mount('[data-building]', (el, { listen, calm }) =>
   return () => io.disconnect();
 });
 
-// K: one offering at a time, filling the screen. The light closes on this one and opens on the next, as it does when the site opens.
+// L: one offering at a time, filling the screen. The light closes on this one and opens on the next, as it does when the site opens.
 export const above = () => mount('[data-above]', (el, { listen, calm }) => {
   const stage = el.querySelector('.ak-floor'), canvas = el.querySelector('canvas');
   const parts = [...el.querySelectorAll('.ak-one')], names = parts.map((x) => x.querySelector('h3')), infos = parts.map((x) => x.querySelector('.ak-info'));
-  const side = el.classList.contains('side'), next = el.querySelector('.ak-next'), N = parts.length, round = (n) => ((n % N) + N) % N;
+  const next = el.querySelector('.ak-next'), list = el.querySelector('.ak-list'), picks = [...list.children], N = parts.length, round = (n) => ((n % N) + N) % N;
   let on = 0, to = 0, iris = 1, id = 0, last = 0, spot = null;
   el.classList.add('live');
+  // Nobody walks behind the name, or behind Next: the crowd is gone by the time it gets there.
+  const keep = () => {
+    const box = stage.getBoundingClientRect(), lines = [...names[on].children].map((x) => x.getBoundingClientRect());
+    const n = next.getBoundingClientRect();
+    spot.keep = innerWidth < 810 ? null : { next: [n.left - box.left - 56, (n.top + n.bottom) / 2 - box.top], right: Math.max(...lines.map((x) => x.right)) - box.left + 24, bottom: Math.max(...lines.map((x) => x.bottom)) - box.top + 16 };
+  };
   const measure = () => {
     const tall = innerWidth < 810, w = stage.clientWidth, L = Math.min(w, 600); // on a phone the light sits above the words
-    stage.style.height = tall ? L + Math.max(...infos.map((x) => x.offsetHeight)) + 'px' : '';
+    stage.style.height = tall ? L + Math.max(...infos.map((x) => x.offsetHeight)) + list.offsetHeight + 'px' : '';
     stage.style.setProperty('--light', L + 'px');
-    const h = tall ? L : stage.clientHeight, y = h * (tall ? 0.5 : 0.41);
-    spot = side && !tall ? { x: w * 0.7, y: h * 0.47, rx: Math.min(w * 0.4, h * 0.92), ry: h * 0.55, k: Math.min((w * 0.62) / 1000, h / 780), dim: 0 }
-      : { x: w / 2, y, rx: tall ? w * 0.72 : Math.min(w * 0.56, h * 1.12), ry: h * (tall ? 0.54 : 0.5), k: tall ? Math.min(w / 900, L / 700) : Math.min(w / 1000, h / 850), dim: 0 };
+    const h = stage.clientHeight;
+    spot = tall ? { x: w / 2, y: L / 2, rx: w * 0.72, ry: L * 0.54, k: Math.min(w / 900, L / 700), dim: 0 }
+      : { x: w * 0.7, y: h * 0.44, rx: Math.min(w * 0.4, h * 0.92), ry: h * 0.49, k: Math.min((w * 0.62) / 1000, h / 850), dim: 0 };
+    keep();
   };
   measure();
   const away = { x: -999, y: -999, rx: 0.01, ry: 0.01, k: 0.01, dim: 0 };
@@ -52,6 +59,7 @@ export const above = () => mount('[data-above]', (el, { listen, calm }) => {
   const show = () => {
     parts.forEach((x, i) => x.classList.toggle('on', i === on));
     next.setAttribute('aria-label', 'Next: ' + names[round(on + 1)].textContent);
+    keep();
     crowd.go(on);
   };
   const mask = () => {
@@ -68,14 +76,23 @@ export const above = () => mount('[data-above]', (el, { listen, calm }) => {
     id = iris < 1 || to !== on ? requestAnimationFrame(frame) : 0;
     if (!id) last = 0;
   };
+  const mark = () => picks.forEach((x, i) => { x.classList.toggle('on', i === to); x.setAttribute('aria-pressed', i === to); });
   const choose = (n) => {
     to = round(n);
+    mark();
     if (calm) { on = to; show(); return; }
     parts[on].classList.toggle('on', to === on); // the words leave as the light closes
     id ||= requestAnimationFrame(frame);
   };
   show();
-  // The scene is the control: move the mouse and the crowd makes way, click and the light moves on. The line of words does the same for a keyboard.
+  picks.forEach((x, i) => listen(x, 'click', () => {
+    if (i !== to) choose(i);
+    // On a phone the list sits under the words, so come back up to the light.
+    const top = stage.getBoundingClientRect().top - 72;
+    if (innerWidth < 810 && top < 0) window.scrollBy({ top, behavior: calm ? 'instant' : 'smooth' });
+  }));
+  mark();
+  // A click anywhere in the light, or on Next, moves on.
   [canvas, next].forEach((x) => listen(x, 'click', () => choose(to + 1)));
   listen(next, 'keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); choose(to + (e.key === 'ArrowLeft' ? -1 : 1)); } });
   let touch = null;
