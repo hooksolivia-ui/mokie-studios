@@ -51,7 +51,9 @@ export function opening(el, { calm, ready }) {
     el.style.pointerEvents = 'none';
     el.animate({ opacity: [1, 0] }, { duration: ms, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => el.remove();
   };
-  if (store.seen && !new URLSearchParams(location.search).has('intro')) {
+  const seen = store.seen;
+  store.save(); // from the first moment, so clicking away early never brings it back
+  if ((seen || location.hash) && !new URLSearchParams(location.search).has('intro')) {
     el.classList.add('preloader-quick');
     fade(700);
     ready();

@@ -284,7 +284,11 @@ function setupPreloader() {
   const el = document.querySelector('.preloader');
   pageReady = new Promise((ready) => {
     if (el) onCleanup(opening(el, { calm: calm.matches, ready }));
-    else ready();
+    else {
+      // Entering on any other page counts as having arrived, so the opening never plays mid-visit.
+      try { sessionStorage.setItem('mokie-opening-seen', '1'); } catch (e) {}
+      ready();
+    }
   });
 }
 

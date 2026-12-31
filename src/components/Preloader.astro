@@ -12,8 +12,8 @@
   (function () {
     var p = document.querySelector('.preloader');
     if (!p) return;
-    // Already played in this visit: no logo, just a quick fade.
-    try { if (sessionStorage.getItem('mokie-opening-seen') && !/[?&]intro/.test(location.search)) p.classList.add('preloader-quick'); } catch (e) {}
+    // Already played in this visit, or going straight to a section: no logo, just a quick fade.
+    try { if ((location.hash || sessionStorage.getItem('mokie-opening-seen')) && !/[?&]intro/.test(location.search)) p.classList.add('preloader-quick'); } catch (e) {}
     // Safety net: never leave the page covered if the main script fails to load.
     setTimeout(function () { if (!p.dataset.started) p.remove(); }, 6000);
   })();
