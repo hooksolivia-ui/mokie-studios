@@ -325,6 +325,18 @@ function start() {
     onCleanup(() => { lenis.destroy(); lenis = null; });
   }
   setupPreloader();
+  // A light rises from the floor of the hero when the pointer is near the bottom, and follows it.
+  const glow = document.querySelector('.hero-glow');
+  if (glow) {
+    const hero = glow.parentElement;
+    listen(hero, 'pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const r = hero.getBoundingClientRect();
+      glow.style.setProperty('--gx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+      glow.classList.toggle('on', e.clientY - r.top > r.height * 0.72);
+    });
+    listen(hero, 'pointerleave', () => glow.classList.remove('on'));
+  }
   // The hero's words do not animate: they are simply there when the light opens up.
   pageReady.then(() => document.querySelector('.hero')?.classList.add('hero-ready'));
   setupText();

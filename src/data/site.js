@@ -33,7 +33,6 @@ export const footerNav = [
 export const hero = {
   headline: 'The competitive advantage of connection.',
   statement: 'Building business value through the power of shared experience.',
-  action: 'Bring your brand to life', // goes to the contact page
 };
 
 export const about = {
