@@ -4,7 +4,7 @@ import { crowd } from './crowd.js';
 import { model } from './model.js';
 
 export function setupServices(tools) {
-  for (const [name, start] of Object.entries({ light, press, window: shapes, crowd: staged(crowd, '.sd-item'), model: staged(model, '.se-item', '.se-index button'), doors })) {
+  for (const [name, start] of Object.entries({ light, press, window: shapes, crowd: staged(crowd, '.sd-item'), model: staged(model, '.se-item', '.se-index button'), doors, scenes: staged(scenes, '.sg-item') })) {
     const el = document.querySelector(`[data-services="${name}"]`);
     if (el) tools.onCleanup(start(el, tools));
   }
@@ -167,6 +167,13 @@ function staged(show, itemSel, jumpSel = itemSel + ' button') {
     }));
     return () => { s.stop(); end(); document.documentElement.classList.remove('nav-on-light'); };
   };
+}
+
+// G: the scenes. Only the picture for the current service is lit.
+function scenes(el, { pick }) {
+  const list = [...el.querySelectorAll('.sg-scene')];
+  pick((i) => list.forEach((s, n) => s.classList.toggle('on', n === i)));
+  return () => {};
 }
 
 // F: the doors. Point, tap or tab to open one. On a phone they open as they reach the middle.
