@@ -8,10 +8,6 @@ import { process, processIntro } from '../data/site.js';
 import plan from '../assets/images/process-plan.png';
 const drawing = await getImage({ src: plan, width: 1640, quality: 90 });
 const img = await getImage({ src: room, width: 1640, quality: 82 });
-// Finished pictures of the four scenes, for browsers with the graphics chip switched off.
-const files = import.meta.glob('../assets/process-stills/*.png', { eager: true });
-const still = async (kind) => Promise.all([1, 2, 3, 4].map(async (n) => (await getImage({ src: files[`../assets/process-stills/${kind}-${n}.png`].default, format: 'webp', quality: 86 })).src));
-const stills = JSON.stringify({ wide: await still('wide'), tall: await still('tall') });
 ---
 <section class="section pb-section" id="process">
   <div class="pb-head">
@@ -20,7 +16,7 @@ const stills = JSON.stringify({ wide: await still('wide'), tall: await still('ta
   </div>
   <div class="pb" data-process="room">
     <div class="pb-screen">
-      <canvas class="pb-canvas" data-src={img.src} data-plan={drawing.src} data-stills={stills} aria-hidden="true"></canvas>
+      <canvas class="pb-canvas" data-src={img.src} data-plan={drawing.src} data-frames="/images/process/" aria-hidden="true"></canvas>
       <ol class="pb-stages">
         {process.map((p, i) => (
           <li class={`pb-stage pb-${i + 1}`}>
@@ -47,7 +43,6 @@ const stills = JSON.stringify({ wide: await still('wide'), tall: await still('ta
   :global(.pb.live) .pb-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
   /* The scene fades in from black under the header, and is clear once it fills the screen. */
   :global(.pb.live) .pb-screen::before { content: ''; position: absolute; z-index: 1; inset: 0 0 45%; background: linear-gradient(#000, transparent); opacity: var(--edge, 0); pointer-events: none; }
-  :global(.pb-still) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   :global(.pb.live) .pb-stages { position: static; }
   :global(.pb.live) .pb-stage { z-index: 2; position: absolute; margin: 0; opacity: var(--on, 0); transform: translateY(calc((1 - var(--on, 0)) * 14px)); }
   :global(.pb.live) :is(.pb-1, .pb-3) { left: max(40px, calc(50vw - 884px)); bottom: 72px; }

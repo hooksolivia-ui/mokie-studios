@@ -152,39 +152,76 @@ function glider(calm, again) {
   };
 }
 
-// The same four scenes as finished pictures, for when the browser has the graphics chip switched off or loses it. One wipes across the last as you scroll.
-function pictureRoom(el, { listen, calm }) {
-  const canvas = el.querySelector('canvas'), stages = [...el.querySelectorAll('.pb-stage')], sets = JSON.parse(canvas.dataset.stills);
-  canvas.style.visibility = 'hidden';
+// The same scene recorded frame by frame, for when the browser has the graphics chip switched off or loses it.
+// Scrolling plays the recording, so the light searches, the scenes hand over and the bars rise just as they do in the drawn version.
+const ENTRY = 28; // frames while the section scrolls in
+// After that, which frame belongs to which point of the scroll. The hand-overs move fastest, so they have the most frames.
+const MARKS = [[0, 28], [0.52, 38], [1, 62], [1.52, 72], [2, 96], [2.52, 106], [3.02, 154]];
+const frameAt = (along) => {
+  const k = MARKS.findIndex(([x]) => x >= along);
+  if (k < 1) return k ? 154 : ENTRY;
+  const [x0, f0] = MARKS[k - 1], [x1, f1] = MARKS[k];
+  return f0 + (f1 - f0) * (along - x0) / (x1 - x0);
+};
+function recordedRoom(el, { listen, calm }) {
+  const old = el.querySelector('canvas'), stages = [...el.querySelectorAll('.pb-stage')];
+  const canvas = old.cloneNode(); // a canvas that has met the chip can't be drawn on any other way
+  canvas.style.objectFit = 'cover';
+  old.replaceWith(canvas);
+  const g = canvas.getContext('2d'), count = 155;
   el.classList.add('live');
-  const pictures = stages.map((_, i) => { const x = new Image(); x.alt = ''; x.className = 'pb-still'; x.style.zIndex = 0; if (i) x.style.visibility = 'hidden'; canvas.before(x); return x; });
-  pictures.forEach((x) => canvas.before(x));
-  let near = false;
-  const choose = () => near && pictures.forEach((x, i) => { const src = sets[innerWidth < innerHeight ? 'tall' : 'wide'][i]; if (x.getAttribute('src') !== src) x.src = src; });
+  let near = false, kind = '', frames = [];
+  const shown = (i) => frames[i]?.complete && frames[i].naturalWidth > 0;
+  // The frames arrive spread out first, then fill in, so there is always something close to show.
+  const choose = () => {
+    const want = innerWidth < innerHeight * 0.9 ? 'tall' : 'wide';
+    if (!near || want === kind) return;
+    kind = want;
+    const mine = frames = [], order = [];
+    for (const gap of [16, 8, 4, 2, 1]) for (let i = 0; i < count; i += gap) if (!order.includes(i)) order.push(i);
+    const next = () => {
+      if (!order.length || mine !== frames) return;
+      const i = order.shift(), x = mine[i] = new Image();
+      x.onload = () => { loop.ask(); next(); };
+      x.onerror = next;
+      x.src = `${canvas.dataset.frames}${want}-${String(i).padStart(3, '0')}.webp`;
+    };
+    for (let k = 0; k < 6; k++) next();
+  };
   const draw = () => {
     const box = el.getBoundingClientRect(), h = canvas.clientHeight;
     if (box.top > innerHeight || box.bottom < 0) return scene.rest();
-    const along = clamp(-scene.follow(box.top) / (box.height - h)) * 4, step = Math.min(3, Math.floor(along)), stage = step + (step === 3 || calm ? 0 : clamp((along - step - 0.52) / 0.48));
+    const top = scene.follow(box.top), along = clamp(-top / (box.height - h)) * 4, step = Math.min(3, Math.floor(along));
+    const stage = step + (step === 3 || calm ? 0 : clamp((along - step - 0.52) / 0.48));
     stages.forEach((s, i) => s.style.setProperty('--on', (1 - smooth((Math.abs(stage - i) - 0.08) / 0.34)).toFixed(3)));
     el.style.setProperty('--edge', clamp(box.top / (h * 0.35)).toFixed(3));
-    pictures.forEach((x, i) => {
-      const p = i ? clamp(stage - i + 1) : 1, at = p * 125;
-      x.style.visibility = p > 0 && stage < i + 1 ? '' : 'hidden';
-      x.style.maskImage = x.style.webkitMaskImage = p < 1 ? `linear-gradient(90deg, #000 ${at - 25}%, transparent ${at}%)` : '';
-    });
+    const at = top > 0 ? ENTRY * clamp(1 - top / innerHeight) : frameAt(calm ? step + (step ? 0.3 : 0) : along);
+    // Frames melt into each other, except the bars: they move too far between frames and would look doubled.
+    const bars = at > 106;
+    let a = bars ? Math.round(at) : Math.floor(at), b = Math.min(count - 1, a + 1), mix = bars ? 0 : at - a;
+    if (!shown(a) || !shown(b)) {
+      let best = -1;
+      for (let i = 0; i < count; i++) if (shown(i) && (best < 0 || Math.abs(i - at) < Math.abs(best - at))) best = i;
+      if (best < 0) return;
+      a = b = best; mix = 0;
+    }
+    const x = frames[a];
+    if (canvas.width !== x.naturalWidth || canvas.height !== x.naturalHeight) { canvas.width = x.naturalWidth; canvas.height = x.naturalHeight; }
+    g.globalAlpha = 1; g.drawImage(x, 0, 0);
+    if (mix > 0.01) { g.globalAlpha = mix; g.drawImage(frames[b], 0, 0); }
   };
   const loop = onScroll(listen, draw), scene = glider(calm, () => loop.ask());
   listen(window, 'resize', choose);
   const watch = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near = true; choose(); watch.disconnect(); } }, { rootMargin: '150% 0px' });
   watch.observe(el);
-  return () => { loop.stop(); watch.disconnect(); };
+  return () => { loop.stop(); watch.disconnect(); frames = []; };
 }
 
 function lightRoom(el, { listen, calm }) {
   const canvas = el.querySelector('canvas');
   const stages = [...el.querySelectorAll('.pb-stage')];
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
-  if (!gl) return pictureRoom(el, { listen, calm });
+  if (!gl) return recordedRoom(el, { listen, calm });
   const prog = gl.createProgram();
   for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) {
     const s = gl.createShader(type);
@@ -240,7 +277,7 @@ function lightRoom(el, { listen, calm }) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const loop = onScroll(listen, draw), scene = glider(calm, () => loop.ask());
-  canvas.addEventListener('webglcontextlost', () => { if (!over && !pictures) pictures = pictureRoom(el, { listen, calm }); });
+  canvas.addEventListener('webglcontextlost', () => { if (!over && !pictures) pictures = recordedRoom(el, { listen, calm }); });
   // Two pictures of the same piece: the drawing (Design) and the real thing (every other stage).
   const load = (picture, slot) => {
     gl.activeTexture(gl.TEXTURE0 + slot);
