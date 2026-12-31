@@ -31,41 +31,46 @@ export const building = () => mount('[data-building]', (el, { listen, calm }) =>
   return () => io.disconnect();
 });
 
-// E: five arrangements of one crowd. Scrolling moves through them; the names below jump to them.
+// E: five arrangements of one crowd. Point at a name, tap it or tab to it, and the crowd rearranges.
 export const above = () => mount('[data-above]', (el, { listen, calm }) => {
-  const items = [...el.querySelectorAll('.ae-item')], names = [...el.querySelectorAll('.ae-index button')];
-  const section = el.closest('section'), root = document.documentElement;
+  const rows = [...el.querySelectorAll('.ae-row')], buttons = rows.map((r) => r.querySelector('button'));
+  const canvas = el.querySelector('canvas');
   el.classList.add('live');
-  const crowd = crowdAbove(el.querySelector('canvas'), { listen, calm });
-  let at = -1, id = 0;
-  const look = () => {
-    id = 0;
-    const box = el.getBoundingClientRect(), all = section.getBoundingClientRect();
-    root.classList.toggle('nav-on-light', all.top < 36 && all.bottom > 36);
-    const n = Math.max(0, Math.min(4, Math.floor((-box.top / (box.height - innerHeight)) * 5)));
-    crowd.move(40 - box.top / 55); // people walk because you scroll
+  const crowd = crowdAbove(canvas, { listen, calm });
+  let at = -1, wait = 0;
+  const open = (n) => {
     if (n === at) return;
     at = n;
-    items.forEach((it, i) => it.classList.toggle('on', i === n));
-    names.forEach((b, i) => { b.classList.toggle('on', i === n); i === n ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); });
+    rows.forEach((r, i) => { r.classList.toggle('on', i === n); buttons[i].setAttribute('aria-expanded', i === n); });
     crowd.go(n);
   };
-  const screen = el.querySelector('.ae-screen');
+  open(0);
+  buttons.forEach((b, i) => {
+    // A short pause, so crossing the list on the way somewhere else does not set everyone off.
+    listen(b, 'pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(wait); wait = setTimeout(open, 110, i); } });
+    listen(b, 'pointerleave', () => clearTimeout(wait));
+    listen(b, 'click', () => {
+      clearTimeout(wait);
+      const y = b.getBoundingClientRect().top, until = performance.now() + 560;
+      open(i);
+      // On a phone the last answer folds away as the new one opens: keep the tapped name under the finger.
+      if (innerWidth < 810) (function hold() {
+        window.scrollBy({ top: b.getBoundingClientRect().top - y, behavior: 'instant' });
+        if (performance.now() < until) { requestAnimationFrame(hold); return; }
+        const spare = b.getBoundingClientRect().top - canvas.getBoundingClientRect().bottom - 12, below = rows[i].getBoundingClientRect().bottom - innerHeight;
+        if (at === i && below > 0 && spare > 0) window.scrollBy({ top: Math.min(below, spare), behavior: calm ? 'instant' : 'smooth' }); // and bring the whole answer into view
+      })();
+    });
+    listen(b, 'focus', () => { if (b.matches(':focus-visible')) open(i); });
+  });
   let was = null;
-  listen(screen, 'pointermove', (e) => {
+  listen(el, 'pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
-    const box = screen.getBoundingClientRect();
+    const box = canvas.getBoundingClientRect();
     crowd.point(e.clientX - box.left, e.clientY - box.top, was ? Math.hypot(e.clientX - was.x, e.clientY - was.y) : 0);
     was = { x: e.clientX, y: e.clientY };
   });
-  listen(screen, 'pointerleave', () => { was = null; crowd.leave(); });
-  const ask = () => { id ||= requestAnimationFrame(look); };
-  listen(window, 'scroll', ask, { passive: true });
-  listen(window, 'resize', ask);
-  look();
-  names.forEach((b, i) => listen(b, 'click', () => {
-    const box = el.getBoundingClientRect();
-    window.scrollTo({ top: scrollY + box.top + ((i + 0.4) / 5) * (box.height - innerHeight), behavior: 'instant' });
-  }));
-  return () => { cancelAnimationFrame(id); crowd.stop(); root.classList.remove('nav-on-light'); };
+  listen(el, 'pointerleave', () => { was = null; crowd.leave(); });
+  listen(window, 'scroll', () => crowd.move(40 - el.getBoundingClientRect().top / 90), { passive: true }); // and a few steps as the page scrolls
+  return () => { clearTimeout(wait); crowd.stop(); };
 });

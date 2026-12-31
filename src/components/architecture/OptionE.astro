@@ -1,30 +1,25 @@
 ---
-// Option E, From Above. The idea kept from the earlier Option D: one crowd, seen from overhead, that
-// rearranges itself into each kind of event. You barely see the people; you read them by their shadows.
-// In every arrangement a single thing is red. That is the brand, and everyone is there because of it.
+// Option E, From Above. One crowd, seen from overhead, that rearranges itself into each kind of event.
+// All five names are always in view; choosing one moves the crowd. You read the people by their shadows,
+// thrown across the same ember light as the hero. The one pale thing in each scene is what they came for.
 import Types from './Types.astro';
 import { heading, architecture } from '../../data/architecture.js';
 ---
-<section class="ae" id="services">
-  <h2 class="ar-heading">{heading}</h2>
-  <div class="ae-stage" data-above>
-    <div class="ae-screen">
-      <canvas aria-hidden="true"></canvas>
-      <div class="ae-list">
-        {architecture.map((s) => (
-          <article class="ae-item">
-            <h3 class="ar-title" aria-label={s.title}>{s.lines.map((l) => <span>{l}</span>)}</h3>
-            <div class="ae-copy">
-              <p class="ar-text">{s.text}</p>
-              <Types text={s.types} />
-            </div>
-          </article>
-        ))}
-      </div>
-      <div class="ae-index" role="group" aria-label="Go to a service">
-        {architecture.map((s) => <button type="button"><span>{s.title}</span></button>)}
-      </div>
-    </div>
+<section class="ae" id="services" data-above>
+  <div class="ae-scene"><canvas aria-hidden="true"></canvas></div>
+  <div class="ae-words">
+    <h2 class="ar-heading">{heading}</h2>
+    <ul>
+      {architecture.map((s, i) => (
+        <li class:list={['ae-row', i === 0 && 'on']}>
+          <h3 class="ar-title"><button type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`ae-${i}`}>{s.title}</button></h3>
+          <div class="ae-more" id={`ae-${i}`}><div>
+            <p class="ar-text">{s.text}</p>
+            <Types text={s.types} />
+          </div></div>
+        </li>
+      ))}
+    </ul>
   </div>
 </section>
 <script>
@@ -32,42 +27,50 @@ import { heading, architecture } from '../../data/architecture.js';
   above();
 </script>
 <style>
-  .ae { --ink: #15110e; --e: max(40px, calc(50vw - 884px)); width: 100vw; margin: 0 0 200px calc(50% - 50vw); background: #a99b8a; color: var(--ink); }
-  .ae h2 { font-size: clamp(64px, 9.3vw, 176px); padding: 112px var(--e) 0; margin-left: -0.05em; }
-  .ae h3 { font-size: clamp(40px, 4.9vw, 92px); line-height: 0.92; margin-bottom: 24px; margin-left: -0.04em; }
-  .ae .ar-text { font-size: clamp(18px, 1.46vw, 26px); line-height: 1.24; letter-spacing: -0.028em; }
-  .ae :global(.ar-types) { color: rgba(21, 17, 14, 0.82); margin-top: 18px; }
-  .ae canvas, .ae-index { display: none; }
-  .ae-item { padding: 64px var(--e); max-width: 900px; }
-  .ae-stage:global(.live) { height: 520vh; }
-  .ae-stage:global(.live) .ae-screen { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-  .ae-stage:global(.live) canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask: linear-gradient(90deg, transparent 20%, #000 42%), linear-gradient(transparent 60px, #000 170px, #000 calc(100% - 190px), transparent calc(100% - 78px)); mask: linear-gradient(90deg, transparent 20%, #000 42%), linear-gradient(transparent 60px, #000 170px, #000 calc(100% - 190px), transparent calc(100% - 78px)); -webkit-mask-composite: source-in; mask-composite: intersect; }
-  .ae-stage:global(.live) .ae-item { position: absolute; inset: 0; max-width: none; padding: 0; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
-  .ae-stage:global(.live) .ae-item:global(.on) { opacity: 1; pointer-events: auto; transition: opacity 0.6s 0.35s; }
-  .ae-stage:global(.live) h3 { position: absolute; left: var(--e); top: 112px; }
-  .ae-stage:global(.live) .ae-copy { position: absolute; left: var(--e); bottom: 112px; width: 25.5vw; max-width: 460px; min-width: 300px; }
-  .ae-stage:global(.live) .ae-index { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: 24px; position: absolute; left: var(--e); right: var(--e); bottom: 0; }
-  .ae-index button { position: relative; cursor: pointer; text-align: left; font-size: 14px; letter-spacing: -0.015em; line-height: 1.2; text-wrap: balance; padding: 13px 0 26px; border-top: 1px solid rgba(21, 17, 14, 0.4); color: rgba(21, 17, 14, 0.82); }
-  .ae-index button::before { content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 3px; background: var(--ink); transform: scaleX(0); transform-origin: 0 0; transition: transform 0.5s cubic-bezier(0.6, 0, 0.1, 1); }
-  .ae-index button:global(.on) { color: var(--ink); }
-  .ae-index button:global(.on)::before { transform: none; }
-  @media (hover: hover) { .ae-index button:hover { color: var(--ink); } }
-  .ae button:focus-visible { outline-color: var(--ink); }
-  @media (max-width: 1199.98px) { .ae-index button { font-size: 13px; } }
+  .ae { --e: max(40px, calc(50vw - 884px)); position: relative; width: 100vw; margin: 0 0 160px calc(50% - 50vw); background: #000; }
+  .ae ul { list-style: none; margin: 0; padding: 0; }
+  .ae h2 { font-size: clamp(40px, 4.45vw, 84px); line-height: 0.95; margin-left: -0.04em; }
+  .ae h3 { font-size: clamp(26px, 2.36vw, 44px); line-height: 1.32; letter-spacing: -0.04em; }
+  .ae button { text-align: left; }
+  .ae .ar-text { font-size: clamp(18px, 1.4vw, 25px); line-height: 1.26; }
+  .ae :global(.ar-types) { margin-top: 16px; color: rgba(255, 255, 255, 0.66); }
+  .ae-scene { display: none; }
+  .ae-words { padding: 40px var(--e); }
+  .ae:not(:global(.live)) h2 { margin-bottom: 48px; }
+  .ae:not(:global(.live)) .ae-more { margin: 12px 0 40px; max-width: 640px; }
+  .ae:global(.live) .ae-scene { display: block; }
+  .ae canvas { display: block; width: 100%; height: 100%; }
+  .ae:global(.live) button { cursor: pointer; color: rgba(255, 255, 255, 0.5); transition: color 0.35s; }
+  .ae:global(.live) .ae-row:global(.on) button { color: #fff; }
+  @media (hover: hover) { .ae:global(.live) button:hover { color: #fff; } }
+  @media (min-width: 810px) {
+    .ae:global(.live) { height: 100vh; height: 100svh; min-height: 720px; max-height: 1240px; }
+    .ae:global(.live) .ae-scene { position: absolute; inset: 0; -webkit-mask: linear-gradient(90deg, transparent 30%, #000 53%); mask: linear-gradient(90deg, transparent 30%, #000 53%); }
+    .ae:global(.live) .ae-words { position: relative; height: 100%; padding: 112px var(--e) 56px; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+    .ae:global(.live) ul { position: relative; padding-bottom: 208px; }
+    .ae:global(.live) button, .ae:global(.live) .ae-more { pointer-events: auto; }
+    .ae:global(.live) .ae-more { position: absolute; left: 0; bottom: 0; height: 176px; width: 32vw; min-width: 320px; max-width: 520px; visibility: hidden; opacity: 0; }
+    .ae:global(.live) .ae-row:global(.on) .ae-more { visibility: visible; opacity: 1; transition: opacity 0.5s 0.15s; }
+  }
   @media (max-width: 809.98px) {
-    .ae { --e: 24px; margin-bottom: 120px; }
-    .ae h2 { font-size: 16.2vw; padding-top: 76px; }
-    .ae-stage:global(.live) { height: 480vh; }
-    .ae-stage:global(.live) canvas { -webkit-mask: linear-gradient(transparent 44px, #000 90px, #000 50%, transparent 58%); mask: linear-gradient(transparent 44px, #000 90px, #000 50%, transparent 58%); }
-    .ae-stage:global(.live) h3 { position: static; font-size: 34px; line-height: 0.96; }
-    .ae-stage:global(.live) .ae-item { inset: auto var(--e) 62px; }
-    .ae-stage:global(.live) .ae-copy { position: static; width: auto; max-width: none; margin-top: 16px; }
-    .ae .ar-text { font-size: 17px; }
-    .ae :global(.ar-types) { font-size: 14px; margin-top: 12px; }
-    .ae-index button { padding: 0; height: 44px; }
-    .ae-index button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .ae-stage:global(.live) .ae-index { column-gap: 8px; }
-    .ae-item { padding: 40px var(--e); }
+    .ae { --e: 24px; margin-bottom: 100px; }
+    .ae h2 { font-size: 16.2vw; line-height: 0.86; padding: 8px 0 28px; }
+    .ae-words { padding: 0 var(--e); }
+    .ae:global(.live) { display: grid; }
+    .ae:global(.live) .ae-words { display: contents; }
+    .ae h2 { margin: 0 var(--e); }
+    .ae:global(.live) ul { margin: 0 var(--e); }
+    /* The scene stays put at the top while the names pass under it, so a tap is always answered in view. */
+    .ae:global(.live) .ae-scene { order: 1; position: sticky; z-index: 1; top: 0; height: 47svh; background: #000; }
+    .ae:global(.live) ul { order: 2; }
+    .ae h3 { font-size: clamp(25px, 7vw, 40px); line-height: 1.02; }
+    .ae button { width: 100%; padding: 17px 0; text-wrap: balance; }
+    .ae-row { border-top: 1px solid rgba(255, 255, 255, 0.28); }
+    .ae:global(.live) .ae-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s cubic-bezier(0.6, 0, 0.1, 1); }
+    .ae:global(.live) .ae-more > div { overflow: hidden; visibility: hidden; transition: visibility 0.5s; }
+    .ae:global(.live) .ae-row:global(.on) .ae-more { grid-template-rows: 1fr; }
+    .ae:global(.live) .ae-row:global(.on) .ae-more > div { visibility: visible; }
+    .ae :global(.ar-types) { margin-top: 12px; padding-bottom: 28px; font-size: 14.5px; }
   }
   @media (prefers-reduced-motion: reduce) { .ae * { transition: none !important; } }
 </style>

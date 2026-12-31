@@ -11,8 +11,8 @@ const jit = (i, k, n) => (rnd(i, k) - 0.5) * 2 * n;
 const face = (x, y, tx, ty) => Math.atan2(ty - y, tx - x);
 const wrap = (v, n) => ((v % n) + n) % n;
 const away = (i) => { const a = rnd(i, 9) * TAU; return { x: Math.cos(a) * 1150, y: Math.sin(a) * 900, a, gone: true }; };
-const RED = '#8f1c08', INK = '#120d0b', WOOD = '#1a100b', STAGE = '#4b3a2f', CARPET = '#c3b4a1', WALL = '#4a392d', LAMP = '#e0b48a', BRASS = 'rgba(222, 178, 128, 0.5)';
-const SHADE = '#574c45', RIM = 'rgba(255, 214, 172, 0.62)';
+// The hero's ember light, near-black figures, and one pale thing in every scene.
+const K = { lamp: [[0, '#ff7426'], [0.3, '#ee4a0e'], [0.55, '#b32a05'], [0.78, '#4c0f02'], [0.93, '#120300'], [1, '#000']], shade: '#1c0a05', near: '#120603', far: '#4a1c0d', rim: 'rgba(255, 196, 150, 0.8)', hero: '#fff0e2', heroSoft: '#ffd3ae', dark: '#120604', stage: '#1d0a05', carpet: 'rgba(20, 4, 0, 0.35)', wall: '#1d0904', counter: '#090302', hotCounter: '#2a0d05', gift: '#fff0e2', edge: 'rgba(255, 190, 140, 0.35)' };
 
 // Walkers are spaced along their lane rather than scattered, so they do not bunch up.
 const stroll = (i, y, way, speed = 22) => (t) => ({ x: wrap(i * 0.618034 % 1 * 2400 + t * way * (speed + rnd(i, 4) * 7), 2400) - 1200, y, a: way > 0 ? 0 : Math.PI });
@@ -30,12 +30,12 @@ const FORMS = [
   // One table. Everyone has a place.
   { zoom: 1.12, tilt: -0.13, place(i) {
     if (i < 32) { const s = i % 2 ? 1 : -1; return { x: -345 + Math.floor(i / 2) * 46 + jit(i, 1, 3), y: s * 47, a: -s * Math.PI / 2 + (Math.floor(i / 4) % 3 ? jit(i, 3, 0.25) : (i % 4 < 2 ? 0.6 : -0.6) * -s), sit: true }; }
-    if (i < 36) { const n = i - 32; return { walk: (t) => ({ x: Math.sin(t * 0.11 + n * 1.7) * 380, y: n % 2 ? 122 : -122, a: Math.cos(t * 0.11 + n * 1.7) > 0 ? 0 : Math.PI }) }; }
+    if (i < 36) { const n = i - 32; return { walk: (t) => ({ x: Math.sin(t * 0.11 + n * 1.7) * 290, y: n % 2 ? 122 : -122, a: Math.cos(t * 0.11 + n * 1.7) > 0 ? 0 : Math.PI }) }; }
     if (i < 43) { const n = i - 36, g = n < 3 ? 0 : 1, a = n * 2.1, cx = g ? 290 : 150, cy = g ? 205 : -215, x = cx + Math.cos(a) * 19, y = cy + Math.sin(a) * 19; return { x, y, a: face(x, y, cx, cy) }; }
     return away(i);
   }, set(d) {
-    d.box(-372, -29, 744, 58, 15, WOOD);
-    for (let n = 0; n < 16; n++) for (const s of [-1, 1]) d.ring(-345 + n * 46, s * 18, 7, BRASS, 15);
+    d.box(-372, -29, 744, 58, 15, K.dark);
+    for (let n = 0; n < 16; n++) for (const s of [-1, 1]) d.ring(-345 + n * 46, s * 18, 7, K.edge, 15);
     for (let n = 0; n < 21; n++) d.candle(-350 + n * 35 + jit(n, 20, 7), jit(n, 21, 5), 24);
   } },
   // The second before the cloth comes off.
@@ -44,7 +44,7 @@ const FORMS = [
     let n = i - 1, row = 0; while (n >= 9 + row * 2) { n -= 9 + row * 2; row++; }
     const count = 9 + row * 2, r = 178 + row * 46, a = Math.PI / 2 + (n - (count - 1) / 2) * (32 / r) * (1 + 0.0 * row) + Math.sign(n - (count - 1) / 2) * (13 / r);
     const x = Math.cos(a) * r + jit(i, 1, 4), y = -205 + Math.sin(a) * r + jit(i, 2, 4); if (row > 7) return away(i); return { x, y, a: face(x, y, 0, -205) };
-  }, set(d) { d.plinth(-205, -290, 410, 150, 9, STAGE); d.box(-42, -250, 84, 84, 74, RED); } },
+  }, set(d) { d.plinth(-205, -290, 410, 150, 9, K.stage); d.box(-42, -250, 84, 84, 74, K.hero); } },
   // A hall in plan: aisles, stands, conversations.
   { zoom: 0.95, tilt: -0.05, place(i) {
     const S = [[-300, -205], [0, -205], [300, -205], [-300, 205], [0, 205], [300, 205]];
@@ -56,9 +56,9 @@ const FORMS = [
   }, set(d) {
     [[-300, -205], [0, -205], [300, -205], [-300, 205], [0, 205], [300, 205]].forEach(([x, y], n) => {
       const s = y < 0 ? 1 : -1, hot = n === 1;
-      d.flat(x - 118, y - 92, 236, 184, hot ? '#a32a10' : CARPET);
-      d.box(x - 118, s > 0 ? y - 96 : y + 92, 236, 4, 62, hot ? RED : WALL); d.box(n % 2 ? x - 122 : x + 118, s > 0 ? y - 96 : y - 26, 4, 122, 62, hot ? RED : WALL);
-      d.box(x - 42, y - s * 2 - 7, 84, 14, 22, hot ? LAMP : INK);
+      d.flat(x - 118, y - 92, 236, 184, hot ? K.hero : K.carpet);
+      d.box(x - 118, s > 0 ? y - 96 : y + 92, 236, 4, 62, hot ? K.heroSoft : K.wall); d.box(n % 2 ? x - 122 : x + 118, s > 0 ? y - 96 : y - 26, 4, 122, 62, hot ? K.heroSoft : K.wall);
+      d.box(x - 42, y - s * 2 - 7, 84, 14, 22, hot ? K.hotCounter : K.counter);
     });
   } },
   // It leaves in everyone's hands.
@@ -66,10 +66,10 @@ const FORMS = [
     if (i < 8) { const a = (i / 8) * TAU + 0.2; const x = Math.cos(a) * 66, y = Math.sin(a) * 66; return { x, y, a: a + Math.PI }; }
     if (i > 86) return away(i);
     const a = i * 2.39996, speed = 17 + rnd(i, 4) * 8, start = rnd(i, 2) * 400; return { gift: true, walk: (t) => { const r = 98 + wrap(start + t * speed, 400); return { x: Math.cos(a) * r * 1.0, y: Math.sin(a) * r * 0.9, a: Math.atan2(Math.sin(a) * 0.9, Math.cos(a)) }; } };
-  }, set(d) { for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) d.box(-32 + c * 22, -32 + r * 22, 20, 20, [16, 34, 16, 34, 52, 34, 16, 34, 16][r * 3 + c], RED); } },
+  }, set(d) { for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) d.box(-32 + c * 22, -32 + r * 22, 20, 20, [16, 34, 16, 34, 52, 34, 16, 34, 16][r * 3 + c], K.hero); } },
 ];
 
-const COATS = [INK, '#1d1815', INK, '#2c2420', '#b9a48d', '#5e5046', '#1c2024', INK, '#8a7462', '#3a2f28'];
+const COATS = ['#120d0b', '#1d1815', '#120d0b', '#2c2420', '#b9a48d', '#5e5046', '#1c2024', '#120d0b', '#8a7462', '#3a2f28'];
 const HAIR = ['#141210', '#231a15', '#141210', '#3a2a20', '#141210', '#8a857d'];
 
 // A figure lying along +x, feet at 0, head at 1. `w` narrows it when turned side-on; `s` is the stride.
@@ -104,7 +104,7 @@ export function crowdAbove(canvas, { listen, calm }) {
 
   const floor = () => { // a little texture, so the ground is ground
     const g = document.createElement('canvas'); g.width = g.height = 220; const k = g.getContext('2d'), d = k.createImageData(220, 220);
-    for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 11; }
+    for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 26; }
     k.putImageData(d, 0, 0); return c.createPattern(g, 'repeat');
   };
   const lift = (p, h) => [p[0] * (1 + h / 1700), p[1] * (1 + h / 1700)];
@@ -114,7 +114,7 @@ export function crowdAbove(canvas, { listen, calm }) {
     const rect = (x, y, w, h) => [at(x, y), at(x + w, y), at(x + w, y + h), at(x, y + h)];
     return {
       flat(x, y, w, h, color, H = 0) { if (pass === (H ? 'top' : 'floor')) poly(c, rect(x, y, w, h).map((p) => lift(p, H)), color); },
-      disc(x, y, r) { if (pass === 'floor') { const p = at(x, y), g = c.createRadialGradient(...p, 0, ...p, r); g.addColorStop(0, '#cf3a10'); g.addColorStop(0.55, '#a8260a'); g.addColorStop(1, '#7a1606'); c.fillStyle = g; c.beginPath(); c.arc(...p, r, 0, TAU); c.fill(); } },
+      disc(x, y, r) { if (pass === 'floor') { const p = at(x, y), g = c.createRadialGradient(...p, 0, ...p, r); g.addColorStop(0, K.hero); g.addColorStop(0.7, K.hero); g.addColorStop(1, K.heroSoft); c.fillStyle = g; c.beginPath(); c.arc(...p, r, 0, TAU); c.fill(); } },
       ring(x, y, r, color, H) { if (pass === 'top') { const p = lift(at(x, y), H); c.strokeStyle = color; c.lineWidth = 1.3; c.beginPath(); c.arc(...p, r, 0, TAU); c.stroke(); } },
       candle(x, y, H) {
         if (pass !== 'top') return;
@@ -127,19 +127,19 @@ export function crowdAbove(canvas, { listen, calm }) {
       plinth(x, y, w, h, H, color) {
         const base = rect(x, y, w, h);
         if (pass === 'floor') poly(c, base, color);
-        if (pass === 'shade') { poly(s, base.map((p) => [p[0] + SX * H * 1.5, p[1] + SY * H * 1.5]), SHADE); s.globalCompositeOperation = 'source-over'; poly(s, base, '#fff'); s.globalCompositeOperation = 'darken'; }
+        if (pass === 'shade') { poly(s, base.map((p) => [p[0] + SX * H * 1.5, p[1] + SY * H * 1.5]), K.shade); s.globalCompositeOperation = 'source-over'; poly(s, base, '#fff'); s.globalCompositeOperation = 'darken'; }
       },
       box(x, y, w, h, H, color) {
         const base = rect(x, y, w, h);
-        if (pass === 'shade') { const far = base.map((p) => [p[0] + SX * H * 1.5, p[1] + SY * H * 1.5]); base.forEach((p, i) => { const j = (i + 1) % 4; poly(s, [p, base[j], far[j], far[i]], SHADE); }); poly(s, far, SHADE); poly(s, base, SHADE); }
-        if (pass === 'top') { const top = base.map((p) => lift(p, H)); base.forEach((p, i) => { const j = (i + 1) % 4; poly(c, [p, base[j], top[j], top[i]], color); poly(c, [p, base[j], top[j], top[i]], 'rgba(18,14,12,0.38)'); }); poly(c, top, color); c.strokeStyle = 'rgba(255, 214, 172, 0.2)'; c.lineWidth = 0.8; c.stroke(); }
+        if (pass === 'shade') { const far = base.map((p) => [p[0] + SX * H * 1.5, p[1] + SY * H * 1.5]); base.forEach((p, i) => { const j = (i + 1) % 4; poly(s, [p, base[j], far[j], far[i]], K.shade); }); poly(s, far, K.shade); poly(s, base, K.shade); }
+        if (pass === 'top') { const top = base.map((p) => lift(p, H)); base.forEach((p, i) => { const j = (i + 1) % 4; poly(c, [p, base[j], top[j], top[i]], color); poly(c, [p, base[j], top[j], top[i]], 'rgba(18,14,12,0.38)'); }); poly(c, top, color); c.strokeStyle = K.edge; c.lineWidth = 0.8; c.stroke(); }
       },
     };
   };
   const shadow = (p, sit) => {
     const L = (sit ? 34 : 78) * p.tall, turn = p.a - SUN;
     s.save(); s.translate(p.x, p.y); s.rotate(SUN);
-    const f = s.createLinearGradient(0, 0, L, 0); f.addColorStop(0, '#473e38'); f.addColorStop(1, '#7d7168'); s.fillStyle = f;
+    const f = s.createLinearGradient(0, 0, L, 0); f.addColorStop(0, K.near); f.addColorStop(1, K.far); s.fillStyle = f;
     if (sit) { s.beginPath(); s.ellipse(L * 0.38, 0, L * 0.5, 7.2, 0, 0, TAU); s.fill(); s.beginPath(); s.ellipse(L * 0.98, 0, 5.4, 4.2, 0, 0, TAU); s.fill(); }
     else figure(s, L, 0.62 + 0.38 * Math.abs(Math.cos(turn)), Math.sin(p.step) * p.go * Math.abs(Math.sin(turn)) + 0.12 * (1 - p.go), p.skirt);
     s.restore();
@@ -149,9 +149,9 @@ export function crowdAbove(canvas, { listen, calm }) {
     c.save(); c.translate(p.x, p.y); c.scale(z, z); c.rotate(p.a);
     if (!to.sit) { c.fillStyle = '#141210'; c.beginPath(); c.ellipse(sw + 0.8, -2.1, 2.7, 1.3, 0, 0, TAU); c.ellipse(-sw + 0.8, 2.1, 2.7, 1.3, 0, 0, TAU); c.fill(); }
     c.restore(); const [x, y] = lift([p.x, p.y], 22); c.save(); c.translate(x, y); c.scale(z, z);
-    c.save(); c.translate(-SX * 1.3, -SY * 1.3); c.rotate(p.a); c.fillStyle = RIM; c.beginPath(); c.ellipse(0, 0, 3.3, 6.3, 0, 0, TAU); c.fill(); c.restore(); // the light catches one shoulder
+    c.save(); c.translate(-SX * 1.3, -SY * 1.3); c.rotate(p.a); c.fillStyle = K.rim; c.beginPath(); c.ellipse(0, 0, 3.3, 6.3, 0, 0, TAU); c.fill(); c.restore(); // the light catches one shoulder
     c.rotate(p.a);
-    if (to.gift) { c.fillStyle = '#c2330f'; c.fillRect(4.4, -4.2, 8.2, 8.4); }
+    if (to.gift) { c.fillStyle = K.gift; c.fillRect(4.4, -4.2, 8.2, 8.4); }
     c.fillStyle = p.coat; c.beginPath(); c.ellipse(0, 0, 3.3, 6.3, 0, 0, TAU); c.fill();
     c.fillStyle = p.hair; c.beginPath(); c.ellipse(0.4, 0, 2.9, 2.6, 0, 0, TAU); c.fill(); c.restore();
   };
@@ -164,13 +164,13 @@ export function crowdAbove(canvas, { listen, calm }) {
     if (canvas.width !== X || canvas.height !== Y) { canvas.width = X; canvas.height = Y; const q = d > 1 ? 0.6 : 0.85; sheet.width = Math.round(X * q); sheet.height = Math.round(Y * q); grain = floor(); }
     const F = FORMS[form], small = w < 810, tilt = F.tilt || 0;
     zoom += ((F.zoom || 1) - zoom) * (calm || fresh ? 1 : Math.min(1, dt * 1.6));
-    const k = (small ? Math.min(w / 760, (h * 0.5) / 700) : Math.min((w * 0.68) / 960, (h * 0.94) / 770)) * zoom, ox = small ? w / 2 : w * 0.655, oy = small ? h * 0.27 : h * 0.49, q = sheet.width / w;
+    const k = (small ? Math.min(w / 760, (h * 1.0) / 740) : Math.min((w * 0.555) / 960, (h * 0.9) / 770)) * zoom, ox = small ? w / 2 : w * 0.705, oy = small ? h * 0.5 : h * 0.5, q = sheet.width / w;
     view = { k, ox, oy };
     const world = () => { c.setTransform(d * k, 0, 0, d * k, d * ox, d * oy); };
-    c.setTransform(d, 0, 0, d, 0, 0); c.globalAlpha = 1; c.fillStyle = '#a99b8a'; c.fillRect(0, 0, w, h);
-    const RX = small ? w * 0.9 : w * 0.5, RY = small ? h * 0.4 : h * 0.75, lamp = c.createRadialGradient(-0.06, -0.08, 0, 0, 0, 1);
-    [[0, '#cdbfad'], [0.4, '#c2b3a1'], [0.75, '#b2a492'], [1, '#a99b8a']].forEach(([a, v]) => lamp.addColorStop(a, v));
-    c.save(); c.translate(ox, oy); c.scale(RX, RY); c.fillStyle = lamp; c.fillRect(-1, -1, 2, 2); c.restore(); c.fillStyle = grain; c.fillRect(0, 0, w, h);
+    c.setTransform(d, 0, 0, d, 0, 0); c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
+    const RX = small ? w * 0.7 : w * 0.42, RY = small ? h * 0.5 : h * 0.53, lamp = c.createRadialGradient(-0.06, -0.08, 0, 0, 0, 1);
+    K.lamp.forEach(([a, v]) => lamp.addColorStop(a, v));
+    c.save(); c.translate(ox, oy); c.scale(RX, RY); c.fillStyle = lamp; c.fillRect(-1, -1, 2, 2); c.restore(); c.globalCompositeOperation = 'overlay'; c.fillStyle = grain; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over';
     s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-over'; s.globalAlpha = 1; s.fillStyle = '#fff'; s.fillRect(0, 0, sheet.width, sheet.height);
     s.setTransform(q * k, 0, 0, q * k, q * ox, q * oy); s.globalCompositeOperation = 'darken'; // overlapping shadows never get darker
     const cs = Math.cos(tilt), sn = Math.sin(tilt);
