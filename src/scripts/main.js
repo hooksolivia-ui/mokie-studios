@@ -283,7 +283,7 @@ function setupMenu() {
 function setupPreloader() {
   const el = document.querySelector('.preloader');
   pageReady = new Promise((ready) => {
-    if (el) onCleanup(opening(el, { calm: calm.matches, ready }));
+    if (el) onCleanup(opening(el, { calm: calm.matches, ready, words: [...document.querySelectorAll('.hero-headline, .hero-statement, .nav-bar')] }));
     else {
       // Entering on any other page counts as having arrived, so the opening never plays mid-visit.
       try { sessionStorage.setItem('mokie-opening-seen', '1'); } catch (e) {}
@@ -341,7 +341,7 @@ function start() {
     });
     listen(hero, 'pointerleave', () => glow.classList.remove('on'));
   }
-  // The hero's words do not animate: they are simply there when the light opens up.
+  // The hero's words open out with the light on a first visit (see opening.js); otherwise they are simply there.
   pageReady.then(() => document.querySelector('.hero')?.classList.add('hero-ready'));
   setupText();
   setupFx();

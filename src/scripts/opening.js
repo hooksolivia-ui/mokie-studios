@@ -42,8 +42,8 @@ const store = {
   save() { try { sessionStorage.setItem(SEEN, '1'); } catch { /* private window */ } },
 };
 
-/** Plays the opening. `ready` runs when the words on the page should come in. */
-export function opening(el, { calm, ready }) {
+/** Plays the opening. `ready` runs when the words on the page should come in; `words` are the ones that open out with the light. */
+export function opening(el, { calm, ready, words = [] }) {
   el.dataset.started = '1';
   if (calm) { el.remove(); ready(); return () => {}; }
 
@@ -64,8 +64,22 @@ export function opening(el, { calm, ready }) {
   const logo = el.querySelector('.preloader-logo');
   const down = track(DOWN);
   let across, size, wide;
+  // The words start small around the middle of the light and are carried outwards as it spreads, all together.
+  const START = 0.35;
+  let now = [START, 0];
+  const aim = () => words.forEach((w) => {
+    w.style.scale = '';
+    const r = w.getBoundingClientRect();
+    w.style.transformOrigin = `${innerWidth / 2 - r.left}px ${innerHeight / 2 - r.top}px`;
+  });
+  const carry = (scale, light) => {
+    now = [scale, light];
+    words.forEach((w) => { w.style.scale = scale.toFixed(4); w.style.opacity = light.toFixed(3); });
+  };
+  const land = () => words.forEach((w) => { w.style.scale = w.style.opacity = ''; });
   const measure = () => {
     wide = innerWidth;
+    aim();
     size = logo.getBoundingClientRect().width;
     const miss = 50 - (0.41 * size * 100) / wide;
     let first = true;
@@ -93,7 +107,8 @@ export function opening(el, { calm, ready }) {
     }
     dark.style.background = `radial-gradient(ellipse ${rx.toFixed(1)}px ${ry.toFixed(1)}px at ${across(t).toFixed(3)}% ${down(t).toFixed(3)}%, ${stops.join(',')})`;
     dark.style.opacity = 1 - soft(part(t, OPENS + 0.55, 0.75));
-    logo.style.opacity = 1 - soft(part(t, OPENS + 0.15, 0.5));
+    logo.style.opacity = 1 - soft(part(t, OPENS + 0.05, 0.42));
+    carry(START + (1 - START) * spread, soft(part(t, OPENS + 0.22, 0.42)));
   };
 
   let t = 0, last, id, shown = false;
@@ -107,10 +122,15 @@ export function opening(el, { calm, ready }) {
   const events = ['pointerdown', 'wheel', 'touchmove', 'keydown'];
   const stop = () => {
     cancelAnimationFrame(id);
+    land();
     events.forEach((e) => removeEventListener(e, skip));
     removeEventListener('resize', measure);
   };
-  function skip() { stop(); show(); fade(450); }
+  function skip() {
+    const [scale, light] = now;
+    stop(); show(); fade(450); land();
+    words.forEach((w) => w.animate({ scale: [scale, 1], opacity: [light, 1] }, { duration: 600, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }));
+  }
   events.forEach((e) => addEventListener(e, skip, { passive: true }));
   addEventListener('resize', measure);
 
