@@ -356,3 +356,7 @@ html[data-leaving='home']::view-transition-new(root) {
   from { transform: translateY(10%); opacity: 0.8; --wipe: 0%; }
   to { transform: none; opacity: 1; --wipe: 100%; }
 }
+
+/* Menu links stop with the headline clear of the menu, not underneath it. */
+section[id] { scroll-margin-top: 104px; }
+@media (max-width: 809px) { section[id] { scroll-margin-top: 76px; } }

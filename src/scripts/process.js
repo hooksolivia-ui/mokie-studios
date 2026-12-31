@@ -52,7 +52,7 @@ vec4 tunnel(vec2 q){
   float inside = 1. - smoothstep(-px, px, open), light = 0., line = 0., hit = 0.;
   line = 1. - smoothstep(px * .6, px * 1.8, abs(open));
   light = 1.7 * (1. - smoothstep(px, px * 3.5, abs(open))) + .5 * exp(-abs(open) / .014);
-  float ph = fract(min(travel, .9999));
+  float ph = fract(travel);
   if (inside > 0.) for (int k = 0; k < 15; k++) {
     float n = float(k) - ph, z = max(n, 0.) * DZ;
     float far = 1. - smoothstep(9., 14., n), s = 1. + z / EYE;
@@ -62,7 +62,7 @@ vec4 tunnel(vec2 q){
       if (k > 0) {
         float near = smoothstep(0., .5, n);
         light += far * near * (1.5 * (1. - smoothstep(w, w * 2.8, abs(d))) + .45 * exp(-abs(d) / .016));
-        line = max(line, far * (.95 - n * .05) * (1. - smoothstep(w * .5, w * 1.6, abs(d))));
+        line = max(line, far * (.95 - n * .05) * (1. - .5 * smoothstep(5., 10., n)) * (1. - smoothstep(w * .5, w * 1.6, abs(d))));
       }
       if (d > 0. && k > 0) { float t = clamp(d / was, 0., 1.); light += far * (.035 + .62 * t * t * t + .10 * t) + (1. - far) * GLOW; hit = 1.; break; }
       vec2 b = eye + (p - eye) * (1. + (z + DEEP) / EYE);
@@ -100,6 +100,7 @@ void main(){
     vec2 v = (uv - spot) * vec2(res.x / res.y, 1.);
     float light = exp(-dot(v, v) * (res.x > res.y ? 6.5 : 11.)) * lamp;
     col = (g * shade + exp(-d * d) * (g * .3 + .03)) * light;
+    col.g *= mix(.55, 1., min(1., light)); // dim light goes red, never green
   }
   if (drawn > 0. && real < 1.) { // Design: the same room as a line drawing
     vec2 q = cover(uv);
@@ -176,10 +177,11 @@ function lightRoom(el, { listen, calm }) {
     gl.uniform1f(u.ridges, Math.max(1, Math.round(w / (w < 810 ? 20 : 28))));
     gl.uniform1f(u.stage, stage);
     gl.uniform1f(u.lamp, 0.3 + 0.7 * smooth(1 - box.top / innerHeight));
-    // The drawing is always still. Once the piece is real, scrolling eases you one frame further in, then it rests.
-    const inward = calm ? 0 : smooth((along - 2) / 0.62);
-    gl.uniform2f(u.eye, 0.07 * inward, -0.03 - 0.03 * inward);
-    gl.uniform1f(u.travel, inward);
+    // One slow glide inward, moved only by scrolling: it starts in the drawing and carries on through the real piece.
+    const t = clamp((along - 0.7) / 2);
+    const inward = calm ? 0 : (t + smooth(t)) / 2;
+    gl.uniform2f(u.eye, 0.08 * inward, -0.03 - 0.03 * inward);
+    gl.uniform1f(u.travel, 2 * inward);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const loop = onScroll(listen, draw);

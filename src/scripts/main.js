@@ -360,6 +360,7 @@ function start() {
     e.preventDefault();
     e.stopPropagation();
     history.replaceState(history.state, '', a.hash);
+    if (a.closest('.menu')) document.querySelector('.menu-bar').click(); // close the phone menu first
     lenis ? lenis.start() : null;
     lenis ? lenis.scrollTo(target) : target.scrollIntoView();
   }, true);
