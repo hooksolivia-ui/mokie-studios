@@ -25,7 +25,7 @@ html { background: var(--white); -webkit-text-size-adjust: 100%; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: clip; }
-body {
+body { overflow-x: clip;
   margin: 0; background: var(--white); color: var(--white);
   font-family: Switzer, 'Helvetica Neue', Arial, sans-serif; font-weight: 600;
   font-feature-settings: 'blwf', 'cv03', 'cv04', 'cv09', 'cv11';
@@ -156,7 +156,7 @@ main { position: relative; display: flex; flex-direction: column; align-items: c
 }
 
 /* ---------- Home: content ---------- */
-.home { position: relative; z-index: 2; width: 100%; max-width: var(--max); padding: 88px 40px 64px; background: var(--black); overflow: clip; }
+.home { position: relative; z-index: 2; width: 100%; max-width: var(--max); padding: 88px 40px 64px; background: var(--black); }
 .section { display: flex; flex-direction: column; gap: 48px; padding-bottom: 200px; }
 .section-head { display: flex; flex-direction: column; gap: 16px; overflow: hidden; }
 .section-head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }

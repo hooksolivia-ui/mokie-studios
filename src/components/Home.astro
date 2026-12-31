@@ -7,11 +7,12 @@ import LineButton from './LineButton.astro';
 import WorkCard from './WorkCard.astro';
 import ContactBanner from './ContactBanner.astro';
 import Img from './Img.astro';
-import { hero, about, services, servicesNote } from '../data/site.js';
+import { hero, about } from '../data/site.js';
 import { projects } from '../data/projects.js';
-import ProcessCurrent from './process/ProcessCurrent.astro';
-// `process` swaps in another design of the Process section (used by the preview pages).
-const { process: Process = ProcessCurrent, preview = false } = Astro.props;
+import Process from './Process.astro';
+import ServicesCurrent from './services/ServicesCurrent.astro';
+// `services` swaps in another design of the Services section (used by the preview pages).
+const { services: Services = ServicesCurrent, preview = false } = Astro.props;
 ---
 <Base page="home" noindex={preview}>
   {!preview && <Preloader />}
@@ -55,21 +56,7 @@ const { process: Process = ProcessCurrent, preview = false } = Astro.props;
       </div>
     </section>
 
-    <section class="section" id="services">
-      <SectionHead title="Services" note="(Live Brand Experiences)" />
-      <div class="services">
-        {services.map((s) => (
-          <>
-            <div class="service" data-fx="rise">
-              <h3 class="h3">{s.title}</h3>
-              <p class="body-s soft">{s.text}</p>
-            </div>
-            <Divider />
-          </>
-        ))}
-        <p class="body-s soft">{servicesNote}</p>
-      </div>
-    </section>
+    <Services />
 
     <section class="section">
       <SectionHead title="Concepts" note="(A look at what’s possible)" />

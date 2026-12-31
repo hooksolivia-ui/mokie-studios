@@ -1,10 +1,10 @@
 ---
-// Option B. One room, seen four ways through the studio's glass: a searching light (Define),
+// One room, seen four ways through the studio's glass: a searching light (Define),
 // a line drawing (Design), the real thing (Deliver), and a reading of its light (Debrief).
-import SectionHead from '../SectionHead.astro';
+import SectionHead from './SectionHead.astro';
 import { getImage } from 'astro:assets';
-import room from '../../assets/images/anti-booth-1.jpg';
-import { process } from '../../data/site.js';
+import room from '../assets/images/anti-booth-1.jpg';
+import { process } from '../data/site.js';
 const img = await getImage({ src: room, width: 1640, quality: 82 });
 ---
 <section class="section pb-section" id="process">

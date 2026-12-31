@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 import { glass } from './glass.js';
 import { opening } from './opening.js';
 import { setupProcess } from './process.js';
+import { setupServices } from './services.js';
 
 // ---------- Settings ----------
 
@@ -347,6 +348,7 @@ function start() {
     lenis ? lenis.scrollTo(target) : target.scrollIntoView();
   }, true);
 
+  setupServices({ onCleanup, listen, calm: calm.matches });
   setupProcess({ onCleanup, listen, calm: calm.matches });
 
   const scroll = setupScroll();

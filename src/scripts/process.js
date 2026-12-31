@@ -1,18 +1,14 @@
-// Movement for the Process section designs. Each one is found by its data-process name.
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+// The Process section: one room seen four ways as you scroll.
+export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+export const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 
 export function setupProcess({ onCleanup, listen, calm }) {
-  const reveal = [...document.querySelectorAll('[data-process="reveal"]')];
-  if (reveal.length) editorial(reveal, { onCleanup, listen, calm });
   const room = document.querySelector('[data-process="room"]');
   if (room) onCleanup(lightRoom(room, { listen, calm }));
-  const endings = document.querySelector('[data-process="endings"]');
-  if (endings) onCleanup(completeWords(endings, { listen, calm }));
 }
 
 // Runs `fn` at most once per frame while scrolling or resizing.
-function onScroll(listen, fn) {
+export function onScroll(listen, fn) {
   let id = 0;
   const ask = () => { id ||= requestAnimationFrame(() => { id = 0; fn(); }); };
   listen(window, 'scroll', ask, { passive: true });
@@ -20,48 +16,6 @@ function onScroll(listen, fn) {
   ask();
   return { ask, stop: () => cancelAnimationFrame(id) };
 }
-
-// ---------- Option A ----------
-
-function editorial(stages, { onCleanup, listen, calm }) {
-  if (calm) return stages.forEach((s) => s.classList.add('on'));
-  const io = new IntersectionObserver((list) => list.forEach((e) => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add('on');
-    io.unobserve(e.target);
-  }), { rootMargin: '0px 0px -18% 0px' });
-  stages.forEach((s) => io.observe(s));
-  // The picture inside "Deliver" drifts as it passes.
-  const big = document.querySelector('.pa-3');
-  const s = onScroll(listen, () => {
-    const r = big.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) return;
-    big.style.setProperty('--drift', clamp((innerHeight - r.top) / (innerHeight + r.height)).toFixed(3));
-  });
-  onCleanup(() => { io.disconnect(); s.stop(); });
-}
-
-// ---------- Option C ----------
-
-function completeWords(el, { listen, calm }) {
-  const rows = [...el.querySelectorAll('.pc-row')];
-  const de = el.querySelector('.pc-de');
-  const s = onScroll(listen, () => {
-    const box = el.getBoundingClientRect();
-    // The top bar turns dark while it is over this light section.
-    document.documentElement.classList.toggle('nav-on-light', box.top < 36 && box.bottom > 36);
-    const at = de.getBoundingClientRect();
-    rows.forEach((row) => {
-      const off = Math.abs(row.querySelector('.pc-line').getBoundingClientRect().top - at.top) / at.height;
-      // An ending on its own only shows once it is close to its "De".
-      row.style.setProperty('--word', calm ? +(off < 0.5) : Math.max(1 - smooth(off / 0.7), 0.13 * (1 - smooth((off - 0.8) / 0.5))).toFixed(3));
-      row.style.setProperty('--on', calm ? +(off < 0.5) : (1 - smooth(off / 0.7)).toFixed(3));
-    });
-  });
-  return () => { s.stop(); document.documentElement.classList.remove('nav-on-light'); };
-}
-
-// ---------- Option B ----------
 
 const VERT = 'attribute vec2 p; varying vec2 uv; void main(){ uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }';
 const FRAG = `precision highp float;

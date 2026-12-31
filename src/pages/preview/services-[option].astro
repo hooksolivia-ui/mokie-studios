@@ -1,0 +1,23 @@
+---
+// Unlisted pages for reviewing Services designs beside the Process section. Delete once one is chosen.
+import Home from '../../components/Home.astro';
+import A from '../../components/services/ServicesA.astro';
+import B from '../../components/services/ServicesB.astro';
+import C from '../../components/services/ServicesC.astro';
+export const getStaticPaths = () => ['a', 'b', 'c'].map((option) => ({ params: { option } }));
+const { option } = Astro.params;
+---
+<Home services={{ a: A, b: B, c: C }[option]} preview>
+  <nav class="switcher" aria-label="Services design previews">
+    <span>Services</span>
+    {['a', 'b', 'c'].map((o) => (
+      <a href={`/preview/services-${o}/#services`} data-astro-reload aria-current={o === option ? 'page' : undefined} aria-label={`Option ${o.toUpperCase()}`}>{o.toUpperCase()}</a>
+    ))}
+  </nav>
+</Home>
+<style>
+  .switcher { position: fixed; z-index: 9; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 14px; background: #0e0e0e; color: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); font-size: 14px; letter-spacing: -0.02em; }
+  .switcher span { margin-right: 6px; }
+  .switcher a { min-width: 40px; padding: 8px 0; text-align: center; }
+  .switcher a[aria-current] { background: #ecebe8; color: #000; }
+</style>
