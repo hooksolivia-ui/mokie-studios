@@ -98,9 +98,12 @@ function figure(g, L, w, s, skirt) {
 }
 
 export function crowdAbove(canvas, { listen, calm, plan }) {
-  const c = canvas.getContext('2d'), sheet = document.createElement('canvas'), s = sheet.getContext('2d');
-  const people = Array.from({ length: COUNT }, (_, i) => ({ ...away(i), vx: 0, vy: 0, go: 0, step: rnd(i, 8) * 9, pace: 0.8 + rnd(i, 6) * 0.4, tall: 0.92 + rnd(i, 12) * 0.16, coat: COATS[Math.floor(rnd(i, 10) * COATS.length)], hair: HAIR[Math.floor(rnd(i, 11) * HAIR.length)], skirt: rnd(i, 15) > 0.66 }));
-  let form = 0, since = 0, id = 0, last = 0, t = 40, want = 40, base = 40, extra = 0, mouse = null, view = null, seen = false, fresh = true, home = null; const pool = document.createElement('canvas');
+  const own = canvas.getContext('2d'), sheet = document.createElement('canvas'), s = sheet.getContext('2d', { willReadFrequently: false });
+  let c = own;
+  const troupe = () => Array.from({ length: COUNT }, (_, i) => ({ ...away(i), vx: 0, vy: 0, go: 0, step: rnd(i, 8) * 9, pace: 0.8 + rnd(i, 6) * 0.4, tall: 0.92 + rnd(i, 12) * 0.16, coat: COATS[Math.floor(rnd(i, 10) * COATS.length)], hair: HAIR[Math.floor(rnd(i, 11) * HAIR.length)], skirt: rnd(i, 15) > 0.66 }));
+  // Every pool has a crowd of its own. Only the one in the middle moves; the others hold their places.
+  const casts = FORMS.map((F) => ({ people: troupe(), goals: null, t: 40 })), rest = document.createElement('canvas');
+  let people = casts[0].people, kept = false, form = 0, since = 0, id = 0, last = 0, t = 40, want = 40, base = 40, mouse = null, view = null, seen = false, fresh = true; const pool = document.createElement('canvas');
 
   // One pool of light with a little texture, painted once and stretched to wherever it is needed.
   const paint = () => {
@@ -167,20 +170,11 @@ export function crowdAbove(canvas, { listen, calm, plan }) {
     const dt = Math.max(0.001, Math.min(0.04, (ms - last) / 1000 || 0.016)); last = ms; since += dt; t += (want - t) * Math.min(1, dt * 3);
     const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, 2), X = Math.round(w * d), Y = Math.round(h * d);
     if (!w) return;
-    if (canvas.width !== X || canvas.height !== Y) { canvas.width = X; canvas.height = Y; const q = d > 1 ? 0.6 : 0.85; sheet.width = Math.round(X * q); sheet.height = Math.round(Y * q); }
-    // Where the five pools are at this moment, and where the crowd is gathering.
-    const { spots, at, moving } = plan(calm || fresh ? 1 : dt);
-    if (home && (home.x !== at.x || home.y !== at.y || home.k !== at.k)) people.forEach((p) => { p.x = (p.x * home.k + home.x - at.x) / at.k; p.y = (p.y * home.k + home.y - at.y) / at.k; });
-    home = view = at;
-    const F = FORMS[form], tilt = F.tilt || 0, k = at.k, q = sheet.width / w;
-    const world = (o) => c.setTransform(d * o.k, 0, 0, d * o.k, d * o.x, d * o.y), under = (o) => s.setTransform(q * o.k, 0, 0, q * o.k, q * o.x, q * o.y);
-    c.setTransform(d, 0, 0, d, 0, 0); c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
-    c.globalCompositeOperation = 'lighten'; spots.forEach((o) => c.drawImage(pool, o.x - o.rx, o.y - o.ry, o.rx * 2, o.ry * 2)); c.globalCompositeOperation = 'source-over';
-    s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-over'; s.globalAlpha = 1; s.fillStyle = '#fff'; s.fillRect(0, 0, sheet.width, sheet.height);
-    s.globalCompositeOperation = 'darken'; // overlapping shadows never get darker
-    const cs = Math.cos(tilt), sn = Math.sin(tilt);
-    // Nobody shows outside the light.
-    const light = (p) => { const x = p.x * k + at.x, y = p.y * k + at.y; let m = 0; for (const o of spots) m = Math.max(m, (0.96 - Math.hypot((x - o.x) / o.rx, (y - o.y) / o.ry)) * 6); return Math.min(1, m); };
+    const sized = canvas.width !== X || canvas.height !== Y;
+    if (sized) { canvas.width = X; canvas.height = Y; const q = d > 1 ? 0.6 : 0.85; sheet.width = Math.round(X * q); sheet.height = Math.round(Y * q); }
+    const { spots, moving } = plan(calm || fresh ? 1 : dt), at = view = spots[form], q = sheet.width / w;
+    if (moving || sized) kept = false;
+    const F = FORMS[form], tilt = F.tilt || 0, cs = Math.cos(tilt), sn = Math.sin(tilt);
     let still = !moving && Math.abs(want - t) < 0.02 && since > 1.5;
     const goals = people.map((p, i) => {
       const o = F.place(i), to = o.walk ? { ...o, ...o.walk(calm ? 40 : t) } : { ...o };
@@ -200,28 +194,61 @@ export function crowdAbove(canvas, { listen, calm, plan }) {
       p.gone = to.gone && far < 60;
       return to;
     });
-    const show = people.map((p, i) => (p.gone ? 0 : (goals[i].fade ?? 1) * light(p)));
-    const sets = (pass, use) => spots.forEach((o, n) => { use(o); FORMS[n].set(tools(FORMS[n].tilt || 0, pass)); });
-    sets('floor', world); sets('shade', under);
-    under(at); people.forEach((p, i) => { if (!show[i]) return; s.globalAlpha = show[i]; shadow(p, goals[i].sit && p.go < 0.3); }); s.globalAlpha = 1;
-    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'multiply'; c.drawImage(sheet, 0, 0, X, Y); c.globalCompositeOperation = 'source-over';
-    world(at); people.forEach((p, i) => { if (show[i] && goals[i].sit) { c.globalAlpha = show[i]; person(p, goals[i]); } }); c.globalAlpha = 1;
-    sets('top', world);
-    world(at); people.forEach((p, i) => { if (!show[i] || goals[i].sit) return; c.globalAlpha = show[i]; person(p, goals[i]); }); c.globalAlpha = 1;
-    // The pools that are waiting are turned down to a deep red.
-    c.setTransform(d, 0, 0, d, 0, 0); c.globalCompositeOperation = 'multiply'; c.fillStyle = '#a03a30';
-    spots.forEach((o) => { if (o.dim > 0.01) { c.globalAlpha = o.dim; c.fillRect(...o.area); } }); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    casts[form].goals = goals;
+    // Draws the pools named in `list`, together, on whatever is there already.
+    const draw = (list) => {
+      const world = (o) => c.setTransform(d * o.k, 0, 0, d * o.k, d * o.x, d * o.y), under = (o) => s.setTransform(q * o.k, 0, 0, q * o.k, q * o.x, q * o.y);
+      c.setTransform(d, 0, 0, d, 0, 0); c.globalCompositeOperation = 'lighten';
+      list.forEach((n) => { const o = spots[n]; c.drawImage(pool, o.x - o.rx, o.y - o.ry, o.rx * 2, o.ry * 2); }); c.globalCompositeOperation = 'source-over';
+      s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-over'; s.globalAlpha = 1; s.fillStyle = '#fff'; s.fillRect(0, 0, sheet.width, sheet.height);
+      s.globalCompositeOperation = 'darken'; // overlapping shadows never get darker
+      // Nobody shows outside their light.
+      const show = list.map((n) => { const o = spots[n], a = casts[n]; return a.people.map((p, i) => (p.gone ? 0 : (a.goals[i].fade ?? 1) * Math.max(0, Math.min(1, (0.96 - Math.hypot((p.x * o.k) / o.rx, (p.y * o.k) / o.ry)) * 6)))); });
+      const sets = (pass, use) => list.forEach((n) => { use(spots[n]); FORMS[n].set(tools(FORMS[n].tilt || 0, pass)); });
+      const each = (use, g, fn) => { list.forEach((n, m) => { use(spots[n]); casts[n].people.forEach((p, i) => { if (show[m][i]) { g.globalAlpha = show[m][i]; fn(p, casts[n].goals[i]); } }); }); g.globalAlpha = 1; };
+      sets('floor', world); sets('shade', under);
+      each(under, s, (p, to) => shadow(p, to.sit && p.go < 0.3));
+      c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'multiply'; c.drawImage(sheet, 0, 0, X, Y); c.globalCompositeOperation = 'source-over';
+      each(world, c, (p, to) => to.sit && person(p, to));
+      sets('top', world);
+      each(world, c, (p, to) => !to.sit && person(p, to));
+    };
+    const blank = () => { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = '#000'; c.fillRect(0, 0, X, Y); };
+    const others = spots.map((_, n) => n).filter((n) => n !== form);
+    if (moving) { blank(); draw([...others, form]); }
+    else { // while the floor is at rest the waiting pools are a picture, so only the middle one is redrawn
+      if (!kept) { rest.width = X; rest.height = Y; c = rest.getContext('2d'); blank(); draw(others); c = own; kept = true; }
+      c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.drawImage(rest, 0, 0); draw([form]);
+    }
+    // The pools that are waiting are turned down to a deeper red.
+    c.setTransform(d, 0, 0, d, 0, 0); c.globalCompositeOperation = 'multiply'; c.fillStyle = '#c04a38';
+    spots.forEach((o) => { if (o.dim > 0.01) { c.globalAlpha = o.dim; c.beginPath(); c.ellipse(o.x, o.y, o.rx, o.ry, 0, 0, TAU); c.fill(); } }); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     fresh = false;
     if (seen && !calm && !still) ask(); // nothing moves unless the visitor does
   };
+  casts.forEach((a, n) => {
+    const F = FORMS[n], tilt = F.tilt || 0, cs = Math.cos(tilt), sn = Math.sin(tilt);
+    a.goals = a.people.map((p, i) => {
+      const o = F.place(i), to = o.walk ? { ...o, ...o.walk(a.t) } : { ...o };
+      if (!to.gone) { const { x, y } = to; to.x = x * cs - y * sn; to.y = x * sn + y * cs; to.a += tilt; }
+      Object.assign(p, { x: to.x, y: to.y, a: to.a, go: o.walk ? 1 : 0, gone: to.gone });
+      return to;
+    });
+  });
   const ask = () => { id ||= requestAnimationFrame(frame); };
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) ask(); }); io.observe(canvas);
   listen(window, 'resize', ask);
-  return { ask, go(n) { form = n; since = 0; ask(); }, move(v) { base = v; want = base + extra; if (!calm) ask(); },
+  return { ask,
+    // Another pool takes the middle: the crowd there comes alive where it stands, and this one holds still.
+    go(n) {
+      if (n !== form) { casts[form].t = t; form = n; people = casts[n].people; t = casts[n].t; want = t + 1.4; mouse = null; }
+      since = 0; kept = false; ask();
+    },
+    move(v) { want += v - base; base = v; if (!calm) ask(); },
     // Moving the mouse sets everyone walking; holding it still lets them settle.
     point(x, y, travelled) {
       if (calm || !view) return;
-      extra += Math.max(0, Math.min(travelled / 90, t + 1.6 - want)); want = base + extra;
+      want += Math.max(0, Math.min(travelled / 90, t + 1.6 - want));
       mouse = { x: (x - view.x) / view.k - 26, y: (y - view.y) / view.k - 18 }; ask(); // a little up-sun, so shadows leave the gap clear
     },
     leave() { mouse = null; if (!calm) ask(); }, stop() { io.disconnect(); cancelAnimationFrame(id); } };

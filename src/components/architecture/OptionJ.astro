@@ -1,0 +1,69 @@
+---
+// Option J, From Above. One dark floor with five events on it, each in its own pool of the hero's ember light.
+// The one you are looking at is always in the middle: its name above, its words below, the others around it.
+import SectionHead from '../SectionHead.astro';
+import { heading, architecture } from '../../data/architecture.js';
+// The same words and punctuation, set one to a line: the commas are kept for reading aloud and copying.
+const list = (t) => t.split(/(, | and |\.$)/).filter(Boolean).reduce((a, x, i) => (i % 2 ? (a.at(-1).push(x), a) : [...a, [x]]), []);
+---
+<section class="aj" id="services" data-above>
+  <SectionHead title={heading} />
+  <div class="aj-floor">
+    <canvas aria-hidden="true"></canvas>
+    <div class="aj-lights" role="group" aria-label="Services">
+      {architecture.map((s, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{s.title}</button>)}
+    </div>
+    <div aria-live="polite">
+      {architecture.map((s, i) => (
+        <article class:list={['aj-one', i === 0 && 'on']}>
+          <h3>{s.title}</h3>
+          <div class="aj-info">
+            <p class="aj-text">{s.text}</p>
+            <p class="aj-types"><span class="aj-label">Project types:</span>{' '}{list(s.types).map(([a, b]) => <span class="aj-type">{a}<span class="aj-hush">{b}</span></span>)}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+<script>
+  import { above } from '../../scripts/architecture.js';
+  above();
+</script>
+<style>
+  .aj { position: relative; width: 100vw; margin: 0 0 140px calc(50% - 50vw); padding: 96px max(40px, calc(50vw - 884px)) 0; background: #000; }
+  .aj h3 { font-weight: 600; font-size: min(4vw, 76px); letter-spacing: -0.05em; line-height: 1; text-wrap: balance; }
+  .aj-text { font-size: clamp(18px, 1.4vw, 25px); line-height: 1.32; letter-spacing: -0.022em; text-wrap: pretty; }
+  .aj-types { font-size: clamp(14px, 1.02vw, 18px); line-height: 1.5; letter-spacing: -0.012em; color: rgba(255, 255, 255, 0.62); display: grid; grid-template-columns: auto auto; justify-content: start; align-content: start; gap: 0 26px; }
+  .aj-label { grid-column: 1 / -1; color: #fff; }
+  .aj-type { display: block; white-space: nowrap; }
+  .aj-type::first-letter { text-transform: uppercase; }
+  .aj-hush { font-size: 0; }
+  .aj canvas, .aj-lights { display: none; }
+  .aj-one { padding: 56px 0 0; }
+  .aj-info { display: grid; gap: 20px; margin-top: 24px; max-width: 640px; }
+  .aj:global(.live) { overflow: clip; }
+  .aj:global(.live) .aj-floor { position: relative; margin: 0 min(-40px, calc(884px - 50vw)); height: calc(100vh - 176px); height: calc(100svh - 176px); min-height: 640px; max-height: 1160px; }
+  .aj:global(.live) canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+  .aj:global(.live) .aj-lights { display: block; }
+  .aj button { position: absolute; top: 0; left: 0; cursor: pointer; text-align: center; text-wrap: balance; font-weight: 600; font-size: clamp(15px, 1.25vw, 22px); line-height: 1.14; letter-spacing: -0.03em; color: rgba(255, 255, 255, 0.8); transition: color 0.3s; }
+  .aj button:global(.on) { pointer-events: none; }
+  @media (hover: hover) { .aj button:hover { color: #fff; } }
+  .aj:global(.live) .aj-one { position: absolute; inset: 0; padding: 0; pointer-events: none; visibility: hidden; opacity: 0; }
+  .aj:global(.live) .aj-one:global(.on) { visibility: visible; opacity: 1; transition: opacity 0.6s 0.3s; }
+  .aj:global(.live) h3 { position: absolute; top: 0; left: 0; right: 0; text-align: center; padding: 30px 40px 6px; }
+  .aj:global(.live) .aj-info { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: min(50vw, 1000px); max-width: none; margin: 0; grid-template-columns: 1fr auto; gap: 0 3.4vw; padding: 10px 0 26px; }
+  .aj:global(.live) :is(h3, .aj-text, .aj-types) { pointer-events: auto; }
+  @media (max-width: 1199.98px) { .aj:global(.live) .aj-info { gap: 0 3vw; } .aj-types { grid-template-columns: auto; } }
+  @media (max-width: 809.98px) {
+    .aj { padding: 8px 24px 0; margin-bottom: 90px; }
+    .aj h3 { font-size: min(9vw, 60px); line-height: 0.98; }
+    .aj:global(.live) .aj-floor { margin: 0 -24px; min-height: 0; max-height: none; }
+    .aj:global(.live) h3 { padding: 24px 16px 4px; }
+    .aj button { font-size: 15.5px; }
+    .aj:global(.live) .aj-info { width: calc(100vw - 48px); grid-template-columns: 1fr; gap: 22px; padding: 4px 0 36px; bottom: auto; }
+    .aj-text { font-size: 18px; }
+    .aj-types { font-size: 15px; grid-template-columns: 1fr 1fr; gap: 3px 16px; line-height: 1.35; }
+  }
+  @media (prefers-reduced-motion: reduce) { .aj * { transition: none !important; } }
+</style>
