@@ -19,7 +19,11 @@ export function onScroll(listen, fn) {
 
 const VERT = 'attribute vec2 p; varying vec2 uv; void main(){ uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }';
 const FRAG = `precision highp float;
-varying vec2 uv; uniform sampler2D tex; uniform vec2 res, img, spot; uniform float ridges, stage, lamp;
+#define DZ .46
+#define EYE 1.15
+#define DEEP .12
+#define GLOW (.5 + 2.2 * exp(-dot(p - eye, p - eye) * 240.))
+varying vec2 uv; uniform sampler2D tex, plan; uniform vec2 res, img, spot; uniform float ridges, stage, lamp, travel; uniform vec2 eye;
 vec2 cover(vec2 p){
   float a = res.x / res.y, b = img.x / img.y;
   vec2 s = a > b ? vec2(1., b / a) : vec2(a / b, 1.);
@@ -36,6 +40,49 @@ vec3 soft(vec2 p, float size){
   }
   return c / t;
 }
+// The artwork: solid frames set one behind another into the wall, each lit from the edge of the one before.
+// Built here in three dimensions, so scrolling can draw you in.
+// x = light, y = drawn line, z = inside the square, w = nobody in front.
+const mat3 WALL = mat3(0.00185581, 0.00007288, 0.00007288, 0.00008464, 0.00199105, 0.00017756, -0.76896814, -0.52514348, 1.00000000);
+float edge(vec2 q){ return max(abs(q.x), abs(q.y)) - .5; }
+vec4 tunnel(vec2 q){
+  vec3 h = WALL * vec3(q.x * 1600., (1. - q.y) * 1309., 1.);
+  vec2 p = h.xy / h.z - .5;
+  float px = (cover(vec2(.5, .5 + 1. / res.y)) - cover(vec2(.5))).y * 2.15, open = edge(p);
+  float inside = 1. - smoothstep(-px, px, open), light = 0., line = 0., hit = 0.;
+  line = 1. - smoothstep(px * .6, px * 1.8, abs(open));
+  light = 1.7 * (1. - smoothstep(px, px * 3.5, abs(open))) + .5 * exp(-abs(open) / .014);
+  float ph = fract(min(travel, .9999));
+  if (inside > 0.) for (int k = 0; k < 15; k++) {
+    float n = float(k) - ph, z = max(n, 0.) * DZ;
+    float far = 1. - smoothstep(9., 14., n), s = 1. + z / EYE;
+    if (n > 0. || k == 0) {
+      vec2 f = eye + (p - eye) * s;
+      float d = edge(f), w = px * s, was = .5 * DZ / (EYE + z);
+      if (k > 0) {
+        float near = smoothstep(0., .5, n);
+        light += far * near * (1.5 * (1. - smoothstep(w, w * 2.8, abs(d))) + .45 * exp(-abs(d) / .016));
+        line = max(line, far * (.95 - n * .05) * (1. - smoothstep(w * .5, w * 1.6, abs(d))));
+      }
+      if (d > 0. && k > 0) { float t = clamp(d / was, 0., 1.); light += far * (.035 + .62 * t * t * t + .10 * t) + (1. - far) * GLOW; hit = 1.; break; }
+      vec2 b = eye + (p - eye) * (1. + (z + DEEP) / EYE);
+      float e = edge(b);
+      line = max(line, far * .42 * (1. - smoothstep(w * .5, w * 1.5, abs(e))) * step(d, 0.));
+      if (e > 0.) { float t = clamp(-d / (.5 * DEEP / (EYE + z)), 0., 1.); light += far * mix(.95, .22, t) + (1. - far) * GLOW; hit = 1.; break; }
+    }
+  }
+  if (hit < .5) light += GLOW;
+  // Corners running back to the point your eye is drawn to.
+  vec2 r = p - eye;
+  if (inside > 0.) for (int i = 0; i < 4; i++) {
+    vec2 c = vec2(i < 2 ? -.5 : .5, i == 0 || i == 2 ? -.5 : .5) - eye;
+    float a = abs(r.x * c.y - r.y * c.x) / length(c);
+    line = max(line, .26 * (1. - smoothstep(px * .4, px * 1.4, a)) * step(0., dot(r, c)) * inside);
+  }
+  return vec4(light, line, max(inside, step(abs(open), px * 3.)), texture2D(plan, q).g);
+}
+vec3 ember(float i){ return 1. - exp(-i * vec3(2.7, .44, .055)); }
+vec3 piece(vec2 q){ vec4 t = tunnel(q); return mix(at(q), ember(t.x + .02) * t.w, t.z); }
 // Each ridge changes a moment after the one before it, and fills from the floor up.
 float turn(float from, float x){ return clamp((stage - from) * 1.7 - x * .7, 0., 1.); }
 float fill(float q, float y){ float e = q * 1.24 - .12; return 1. - smoothstep(e - .12, e + .12, y); }
@@ -55,10 +102,9 @@ void main(){
     col = (g * shade + exp(-d * d) * (g * .3 + .03)) * light;
   }
   if (drawn > 0. && real < 1.) { // Design: the same room as a line drawing
-    vec2 q = cover(uv), e = 1.6 / img;
-    float l = lum(q - vec2(e.x, 0.)), r = lum(q + vec2(e.x, 0.)), u = lum(q + vec2(0., e.y)), n = lum(q - vec2(0., e.y));
-    float line = smoothstep(.055, .2, length(vec2(r - l, u - n)));
-    col = mix(col, vec3(.925, .92, .91) * line * .95 + at(q) * .05, drawn);
+    vec2 q = cover(uv);
+    vec4 t = tunnel(q);
+    col = mix(col, vec3(.925, .92, .91) * max(smoothstep(.1, .62, texture2D(plan, q).r) * .62, t.y * t.w), drawn);
   }
   if (real > 0.) { // Deliver, then Debrief: every ridge settles to the level of light in that part of the room
     float level = 1., gap = 0.;
@@ -69,9 +115,11 @@ void main(){
       gap = c * .24;
     }
     float y = uv.y / level;
-    vec3 photo = at(cover(vec2(mix(uv.x, mid + x * .5 / ridges, c), min(y, 1.)))) * 1.12;
+    vec3 photo = piece(cover(vec2(mix(uv.x, mid + x * .5 / ridges, c), min(y, 1.)))) * 1.12;
+    photo = mix(photo, ember(.12 + .75 * max(photo.r, photo.g)) * (.35 + .65 * y), c * .62); // calmer, so the heights read first
     photo = mix(photo, photo + mix(vec3(.3, .03, .0), vec3(1., .3, .04), y) * .55, c);
     float bar = step(y, 1.) * (1. - smoothstep(1. - gap - .04, 1. - gap + .02, abs(x) * step(.001, gap)));
+    photo *= vec3(1., mix(.25, 1., real * real), real); // warms up from red, like a lamp
     col = mix(col, photo * bar, real);
   }
   // Quiet the corner where the words sit.
@@ -100,7 +148,7 @@ function lightRoom(el, { listen, calm }) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const u = Object.fromEntries(['res', 'img', 'spot', 'ridges', 'stage', 'lamp'].map((n) => [n, gl.getUniformLocation(prog, n)]));
+  const u = Object.fromEntries(['res', 'img', 'spot', 'ridges', 'stage', 'lamp', 'plan', 'travel', 'eye'].map((n) => [n, gl.getUniformLocation(prog, n)]));
   el.classList.add('live');
 
   let ready = false;
@@ -128,21 +176,34 @@ function lightRoom(el, { listen, calm }) {
     gl.uniform1f(u.ridges, Math.max(1, Math.round(w / (w < 810 ? 20 : 28))));
     gl.uniform1f(u.stage, stage);
     gl.uniform1f(u.lamp, 0.3 + 0.7 * smooth(1 - box.top / innerHeight));
+    // The drawing is always still. Once the piece is real, scrolling eases you one frame further in, then it rests.
+    const inward = calm ? 0 : smooth((along - 2) / 0.62);
+    gl.uniform2f(u.eye, 0.07 * inward, -0.03 - 0.03 * inward);
+    gl.uniform1f(u.travel, inward);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
-  const s = onScroll(listen, draw);
-  const image = new Image();
-  image.onload = () => {
+  const loop = onScroll(listen, draw);
+  // Two pictures of the same piece: the drawing (Design) and the real thing (every other stage).
+  const load = (picture, slot) => {
+    gl.activeTexture(gl.TEXTURE0 + slot);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, picture);
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
     for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
-    ready = true;
-    s.ask();
   };
+  const image = new Image(), plan = new Image();
+  const start = () => {
+    if (!image.complete || !plan.complete || !image.naturalWidth || !plan.naturalWidth) return;
+    load(image, 0);
+    load(plan, 1);
+    gl.uniform1i(u.plan, 1);
+    ready = true;
+    loop.ask();
+  };
+  image.onload = plan.onload = start;
   // The picture is only fetched when the section is close.
-  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { image.src = canvas.dataset.src; near.disconnect(); } }, { rootMargin: '150% 0px' });
+  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { image.src = canvas.dataset.src; plan.src = canvas.dataset.plan; near.disconnect(); } }, { rootMargin: '150% 0px' });
   near.observe(el);
-  return () => { s.stop(); near.disconnect(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
+  return () => { loop.stop(); near.disconnect(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
 }

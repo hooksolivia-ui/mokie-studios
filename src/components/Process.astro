@@ -3,8 +3,10 @@
 // a line drawing (Design), the real thing (Deliver), and a reading of its light (Debrief).
 import SectionHead from './SectionHead.astro';
 import { getImage } from 'astro:assets';
-import room from '../assets/images/anti-booth-1.jpg';
+import room from '../assets/images/process-room.jpg';
 import { process, processIntro } from '../data/site.js';
+import plan from '../assets/images/process-plan.png';
+const drawing = await getImage({ src: plan, width: 1640, quality: 90 });
 const img = await getImage({ src: room, width: 1640, quality: 82 });
 ---
 <section class="section pb-section" id="process">
@@ -14,7 +16,7 @@ const img = await getImage({ src: room, width: 1640, quality: 82 });
   </div>
   <div class="pb" data-process="room">
     <div class="pb-screen">
-      <canvas class="pb-canvas" data-src={img.src} aria-hidden="true"></canvas>
+      <canvas class="pb-canvas" data-src={img.src} data-plan={drawing.src} aria-hidden="true"></canvas>
       <ol class="pb-stages">
         {process.map((p, i) => (
           <li class={`pb-stage pb-${i + 1}`}>
