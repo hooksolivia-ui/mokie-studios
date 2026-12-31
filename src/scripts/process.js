@@ -23,7 +23,7 @@ const FRAG = `precision highp float;
 #define EYE 1.15
 #define DEEP .12
 #define GLOW (.5 + 2.2 * exp(-dot(p - eye, p - eye) * 240.))
-varying vec2 uv; uniform sampler2D tex, plan; uniform vec2 res, img, spot; uniform float ridges, stage, lamp, travel; uniform vec2 eye;
+varying vec2 uv; uniform sampler2D tex, plan; uniform vec2 res, img, spot; uniform float ridges, stage, lamp, travel, flood; uniform vec2 eye;
 vec2 cover(vec2 p){
   float a = res.x / res.y, b = img.x / img.y;
   vec2 s = a > b ? vec2(1., b / a) : vec2(a / b, 1.);
@@ -82,7 +82,15 @@ vec4 tunnel(vec2 q){
   return vec4(light, line, max(inside, step(abs(open), px * 3.)), texture2D(plan, q).g);
 }
 vec3 ember(float i){ return 1. - exp(-i * vec3(2.7, .44, .055)); }
-vec3 piece(vec2 q){ vec4 t = tunnel(q); return mix(at(q), ember(t.x + .02) * t.w, t.z); }
+// "flood" is the moment it is switched on: the light leaves the artwork and fills the room.
+vec3 piece(vec2 q){
+  vec4 t = tunnel(q);
+  vec3 h = WALL * vec3(q.x * 1600., (1. - q.y) * 1309., 1.);
+  vec2 p = h.xy / h.z - .5;
+  float d = length(max(abs(p) - .5, 0.)), wall = flood * (.62 * exp(-d * d * 3.4 - d * 1.1) + .3 * exp(-d * 8.));
+  vec3 around = at(q) * (1. + 1.6 * flood * (1. - smoothstep(.30, .36, q.y))) + ember(wall * smoothstep(-.02, .2, q.x)) * smoothstep(.0, .9, t.w);
+  return mix(around, ember(t.x * (1. + .3 * flood) + .02 + flood * .2) * t.w, t.z);
+}
 // Each ridge changes a moment after the one before it, and fills from the floor up.
 float turn(float from, float x){ return clamp((stage - from) * 1.7 - x * .7, 0., 1.); }
 float fill(float q, float y){ float e = q * 1.24 - .12; return 1. - smoothstep(e - .12, e + .12, y); }
@@ -149,7 +157,7 @@ function lightRoom(el, { listen, calm }) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const u = Object.fromEntries(['res', 'img', 'spot', 'ridges', 'stage', 'lamp', 'plan', 'travel', 'eye'].map((n) => [n, gl.getUniformLocation(prog, n)]));
+  const u = Object.fromEntries(['res', 'img', 'spot', 'ridges', 'stage', 'lamp', 'plan', 'travel', 'eye', 'flood'].map((n) => [n, gl.getUniformLocation(prog, n)]));
   el.classList.add('live');
 
   let ready = false;
@@ -182,6 +190,7 @@ function lightRoom(el, { listen, calm }) {
     const inward = calm ? 0 : (t + smooth(t)) / 2;
     gl.uniform2f(u.eye, 0.08 * inward, -0.03 - 0.03 * inward);
     gl.uniform1f(u.travel, 2 * inward);
+    gl.uniform1f(u.flood, 'flood' in el.dataset ? smooth((stage - 1.62) / 0.5) * (1 - 0.6 * smooth(stage - 2)) : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const loop = onScroll(listen, draw);

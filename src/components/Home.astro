@@ -12,7 +12,7 @@ import { projects } from '../data/projects.js';
 import Process from './Process.astro';
 import ServicesCurrent from './services/ServicesCurrent.astro';
 // `services` swaps in another design of the Services section (used by the preview pages).
-const { services: Services = ServicesCurrent, preview = false } = Astro.props;
+const { services: Services = ServicesCurrent, preview = false, flood = false } = Astro.props;
 ---
 <Base page="home" noindex={preview}>
   {!preview && <Preloader />}
@@ -71,7 +71,7 @@ const { services: Services = ServicesCurrent, preview = false } = Astro.props;
       </div>
     </section>
 
-    <Process />
+    <Process flood={flood} />
 
     <ContactBanner />
   </div>
