@@ -68,14 +68,15 @@ import { heading, architecture } from '../data/offerings.js';
     .ak { padding: 8px 24px 0; margin-bottom: 90px; }
     .ak h3 { font-size: min(5.8vw, 40px); line-height: 1.08; padding-top: 72px; white-space: nowrap; }
     .ak :global(.section-head h2) { font-size: min(8.9vw, 36px); }
-    .ak-row { flex-direction: column; gap: 16px; margin-top: 20px; }
+    .ak-row { flex-direction: column; gap: 14px; margin-top: 20px; }
     .ak-row p { font-size: min(4.1vw, 19px); line-height: 1.28; width: 100%; }
     .ak-row .ak-types { font-size: min(3.7vw, 17px); }
     .ak:global(.live) .ak-floor { margin: 0 -24px; min-height: 0; max-height: none; }
     .ak:global(.live) .ak-info { top: 0; bottom: auto; left: 24px; right: 24px; }
-    .ak:global(.live) .ak-row { margin-top: calc(var(--light) + 24px); }
-    .ak:global(.live) .ak-list { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 12px; left: 24px; right: 24px; bottom: 24px; }
-    .ak:global(.live) .ak-list button { font-size: min(3.3vw, 15px); padding: 6px 8px; min-height: 50px; }
+    .ak:global(.live) .ak-row { margin-top: calc(var(--light) + var(--words)); }
+    .ak:global(.live) .ak-list { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 0 20px; left: 24px; right: 24px; bottom: 20px; }
+    .ak:global(.live) .ak-list button { font-size: min(3.5vw, 16px); text-align: left; padding: 8px 0; min-height: 54px; border-width: 1px 0 0; border-color: rgba(236, 235, 232, 0.24); background: none; }
+    .ak:global(.live) .ak-list button:active { border-color: #f04a10; }
     .ak:global(.live) .ak-list button:global(.on) { display: none; }
     .ak:global(.live) .ak-floor::after { display: none; }
   }

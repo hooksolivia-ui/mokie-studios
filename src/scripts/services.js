@@ -17,12 +17,16 @@ export const above = () => mount('[data-above]', (el, { listen, calm }) => {
   const measure = () => {
     const tall = innerWidth < 810, w = stage.clientWidth;
     // On a phone: the name, its light, the words, then the other names. The light takes whatever the screen has left, so all of it shows at once.
-    const name = names[0].offsetHeight, words = Math.max(...rows.map((x) => x.offsetHeight)), rest = name + words + list.offsetHeight + 84; // 24 under the light, 36 above the names, 24 below them
-    const L = Math.max(132, Math.min(w * 0.86, 460, probe.offsetHeight - rest));
-    stage.style.height = tall ? Math.max(rest + L, probe.offsetHeight) + 'px' : '';
+    const name = names[0].offsetHeight, words = Math.max(...rows.map((x) => x.offsetHeight)), full = probe.offsetHeight;
+    // The air between the parts: generous, and only tightened on the very smallest screens.
+    const air = Math.max(0, Math.min(1, (full - 540) / 110)), over = Math.round(4 + 10 * air), under = Math.round(18 + 18 * air), apart = Math.round(26 + 24 * air);
+    const rest = name + over + under + words + apart + list.offsetHeight + 20;
+    stage.style.setProperty('--words', over + under + 'px');
+    const L = Math.max(120, Math.min(w * 0.86, 460, full - rest));
+    stage.style.height = tall ? Math.max(rest + L, full) + 'px' : '';
     stage.style.setProperty('--light', L + 'px');
     const h = stage.clientHeight;
-    spot = tall ? { x: w / 2, y: name + 6 + L / 2, rx: Math.min(w * 0.72, L * 1.3), ry: L * 0.52, k: Math.min(w / 760, L / 640), dim: 0 }
+    spot = tall ? { x: w / 2, y: name + over + L / 2, rx: Math.min(w * 0.72, L * 1.3), ry: L * 0.52, k: Math.min(w / 760, L / 640), dim: 0 }
       : { x: w * 0.7, y: h * 0.47, rx: Math.min(w * 0.4, h * 0.92), ry: h * 0.49, k: Math.min((w * 0.62) / 1000, h / 850), dim: 0 };
     keep();
   };
